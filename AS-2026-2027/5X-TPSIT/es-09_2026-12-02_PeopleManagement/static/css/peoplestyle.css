@@ -1,0 +1,204 @@
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0");
+
+@font-face {
+	font-family: 'Material Symbols Outlined';
+	src: url('/static/fonts/MaterialSymbolsOutlined.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: block;
+}
+
+/* --- CONFIGURAZIONE GENERALE --- */
+:root {
+	--bg-color: #0f172a;
+	--card-bg: #1e293b;
+	--text-color: #f8fafc;
+	--text-muted: #94a3b8;
+	--accent-color: #38bdf8;
+	--accent-hover: #0ea5e9;
+	--danger-color: #f87171;
+	--success-color: #4ade80;
+	--border-color: #334155;
+	--radius: 12px;
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+	background-color: var(--bg-color);
+	color: var(--text-color);
+	min-height: 100vh;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 20px;
+}
+
+/* --- CONTENITORE TABELLA (EFFETTO CARD) --- */
+table {
+	width: 100%;
+	max-width: 850px;
+	background-color: var(--card-bg);
+	border-collapse: collapse;
+	border-radius: var(--radius);
+	overflow: hidden;
+	box-shadow: 0 20px 25px -5px #00000059, 0 8px 10px -6px #0000004d;
+	border: 1px solid var(--border-color);
+}
+
+/* --- INTESTAZIONI E RIGHE --- */
+th, td {
+	padding: 14px 18px;
+	text-align: left;
+	font-size: 0.95rem;
+}
+
+thead tr:first-child {
+	background-color: #38bdf81a;
+	color: var(--accent-color);
+	text-transform: uppercase;
+	font-size: 0.8rem;
+	letter-spacing: 0.05em;
+	border-bottom: 2px solid var(--border-color);
+}
+
+thead tr:nth-child(2) {
+	background-color: #ffffff05;
+	border-bottom: 2px solid var(--border-color);
+}
+
+tbody tr {
+	border-bottom: 1px solid var(--border-color);
+	transition: background-color 0.2s ease;
+}
+
+tbody tr:hover {
+	background-color: #ffffff0a;
+}
+
+tbody tr:last-child {
+	border-bottom: none;
+}
+
+/* --- INPUT, SELECT E PULSANTI --- */
+input[type="text"],
+input[type="number"],
+select {
+	width: 100%;
+	padding: 8px 12px;
+	background-color: var(--bg-color);
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+	color: var(--text-color);
+	font-size: 0.9rem;
+	outline: none;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus {
+	border-color: var(--accent-color);
+	box-shadow: 0 0 0 3px #38bdf826;
+}
+
+button {
+	background-color: var(--accent-color);
+	color: var(--bg-color);
+	border: none;
+	border-radius: 8px;
+	padding: 8px 14px;
+	font-size: 1rem;
+	cursor: pointer;
+	font-weight: 600;
+	transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+}
+
+button:hover {
+	background-color: var(--accent-hover);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px #38bdf84d;
+}
+
+button:active {
+	transform: translateY(0);
+}
+
+/* --- ICONE MATERIAL SYMBOLS E TOGGLE AZIONI --- */
+.ms-icon {
+	font-family: 'Material Symbols Outlined';
+	font-weight: normal;
+	font-style: normal;
+	font-size: 24px;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--accent-color);
+	vertical-align: middle;
+	user-select: none;
+}
+
+.ms-btn {
+	cursor: pointer;
+}
+
+.ms-fill {
+	font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+[class*="toggle_"]::before,
+.delete::before,
+.abort::before {
+	font-family: 'Material Symbols Outlined';
+	font-weight: normal;
+	font-style: normal;
+	font-size: 22px;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	user-select: none;
+	transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+[class*="toggle_"]:hover::before,
+.delete:hover::before,
+.abort:hover::before {
+	transform: scale(1.12);
+}
+
+/* Stato normale: modifica */
+.toggle_on::before {
+	content: "edit";
+	color: var(--accent-color);
+	font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Stato in modifica: salva */
+.toggle_off::before {
+	content: "check_circle";
+	color: var(--success-color);
+	font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Stato normale: elimina */
+.delete::before {
+	content: "delete";
+	color: var(--danger-color);
+}
+
+/* Stato in modifica: annulla */
+.abort::before {
+	content: "close";
+	color: var(--text-muted);
+}

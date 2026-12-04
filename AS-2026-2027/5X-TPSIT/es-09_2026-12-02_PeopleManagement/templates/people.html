@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="{{url_for('static', path='css/peoplestyle.css')}}" />
+<link rel="icon" type="image/png" href="https://em-content.zobj.net/source/facebook/111/family-man-light-skin-tone-woman-light-skin-tone-boy-light-skin-tone_1f468-1f3fb-200d-1f469-1f3fb-200d-1f466-1f3fb.png" />
+<title>People Management</title>
+</head>
+<body onload="people()">
+<script src="{{url_for('static', path='js/app.js')}}"></script>
+<table>
+<thead>
+<tr>
+<th>firstname</th>
+<th>lastname</th>
+<th>age</th>
+<th>gender</th>
+<th id="gear" colspan="2"><span class="ms-icon">settings</span></th>
+</tr>
+<tr>
+<td><input type="text" id="firstname_X" placeholder="(firstname)" aria-label="firstname" required /></td>
+<td><input type="text" id="lastname_X" placeholder="(lastname)" aria-label="lastname" required /></td>
+<td><input type="number" id="age_X" placeholder="(age)" aria-label="age" min="0" max="100" required /></td>
+<td>
+<select id="isMale_X" aria-label="isMale" required >
+	<option disabled selected></option>
+	<option value="true">♂</option>
+	<option value="false">♀</option>
+</select>
+</td>
+<td id="backspace" onclick="erase()"><span class="ms-icon ms-btn">backspace</span></td>
+<td id="add" onclick="addPerson()"><span class="ms-icon ms-btn">add</span></td>
+</tr>
+</thead>
+<tbody id="peopleLst">
+</tbody>
+</table>
+</body>
+</html>
