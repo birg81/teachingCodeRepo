@@ -14,7 +14,1104 @@
 
 <!-- English -->
 
-(write here)
+# 🚀 From Terminal to ReST WebAPI: Master Python, FastAPI and Jinja2 Without Fear! 💻
+
+> Code is like a dance routine: when every step has its own beat, its own music and its own space, nobody trips, not even when the stage lights come on. 🕺✨
+
+| 🎯 Parameter | 📌 Details |
+| :--- | :--- |
+| ⏱️ **Reading Time** | About 75–95 minutes of hands-on study (code, diagrams and practical challenges included) |
+
+## 🧭 Guide Index
+
+* 🎬 [Introduction: Why Building a ReST WebAPI Is Your Next Superpower](#intro-EN)
+* 🗺️ [Chapter 1: The Treasure Map — Project Architecture and Client-Server Flow](#cap01-EN)
+* 🧪 [Chapter 2: Virtual Environment and `requirements.txt` — Prepping the Playing Field](#cap02-EN)
+* ⚡ [Chapter 3: What Are FastAPI, ASGI and Uvicorn — The Jet Engine of Your Backend](#cap03-EN)
+* 🎛️ [Chapter 4: `main.py` and Startup — `run`, `reload`, `host` and `port`](#cap04-EN)
+* 🌐 [Chapter 5: HTTP, JSON and REST — Web Call Etiquette](#cap05-EN)
+* 🛡️ [Chapter 6: Pydantic and `model.py` — `BaseModel` and `Field` for Data with Muscle](#cap06-EN)
+* 🔄 [Chapter 7: JSON Serialization and Deserialization — Translating Between Client and Server](#cap07-EN)
+* 🎯 [Chapter 8: `Annotated` and `AfterValidator` — Custom Checks with Style](#cap08-EN)
+* 🛠️ [Chapter 9: CRUD Endpoints — Create, Read, Update and Delete People](#cap09-EN)
+* 🎨 [Chapter 10: Jinja2 and `people.html` — Giving the Page an HTML Face](#cap10-EN)
+* 💅 [Chapter 11: Static Files and CSS — Dressing the Table with Class](#cap11-EN)
+* ⚙️ [Chapter 12: JavaScript, `fetch` and `async/await` in `app.js` — Making the Browser Talk to the API](#cap12-EN)
+* 🏁 [Final Thoughts: What You've Built and Where to Go Next](#conclusioni-EN)
+* 🧠 [Final Concept Map](#mappa-EN)
+
+<a id="intro-EN"></a>
+
+## 🎬 Introduction: Why Building a ReST WebAPI Is Your Next Superpower
+
+Welcome, folks! 👋
+
+Imagine you're in an arcade with two teams: on one side there's the **browser** (the player with the controller in hand, mashing buttons, filling in boxes and wanting to see the updated score right away), and on the other there's the **Python server** (the director behind the scenes who takes orders, checks the rules, stores the data and answers with precision). When these two worlds talk using **HTTP**, **JSON** and a **ReST WebAPI**, something magical happens: your application stops being a simple script running in a black window and becomes a living, responsive web service, ready to chat with any client. 🌐
+
+You're not starting from zero: you already know **Python**, you've seen a few lines of **SQL**, **HTML**, **CSS** and **JavaScript**, and you may have already bumped into static or object-oriented languages like **Java**, **C#** or **C**. That's a huge head start! Instead of explaining what a variable or a `for` loop is, we'll use your existing toolbox to draw quick, targeted parallels: you'll see how the concepts you already know morph when we go from a local script to a structured web application. 🧩
+
+> 💡 **Study tip:** Don't just read the code like it's a novel. Open the project on your computer, follow the commands step by step, and watch what happens when you send valid data versus garbage data. That's where you really learn to program like the folks who do it every day.
+
+To keep the journey clear and tidy, we'll work on the **People Management** project (`People Management CLI` in the FastAPI app title), a compact but complete application that manages a list of people with add, read, edit and delete, straight from a web interface and from **ReST** endpoints. We won't paste whole files in here one after another: we'll link them as we go and show only the code snippets you need to grok each piece of the puzzle. Ready to warm up the engines? Buckle up and let's roll! 🚗💨
+
+```mermaid
+flowchart LR
+	A["🖥️ Browser and JS fetch"] -->|"HTTP request and JSON"| B["⚡ FastAPI on Uvicorn"]
+	B -->|"Data validation"| C["🛡️ Pydantic Person and ValidId"]
+	C -->|"In-memory list"| D["📋 peopleLst"]
+	B -->|"HTML rendering"| E["🎨 Jinja2 people.html"]
+	E -->|"Styles and icons"| F["💅 CSS and Static Files"]
+```
+
+<a id="cap01-EN"></a>
+
+## 🗺️ Chapter 1: The Treasure Map — Project Architecture and Client-Server Flow
+
+Before sprinting like a marathoner who just spotted the finish line, you need a map of the route. 🗺️ In computer science, understanding a project's architecture means knowing **where each responsibility lives** and **how messages travel** when the user does something. If you throw everything into the same spot with no criteria, after fifty lines the code turns into a bug factory nobody wants to read; if you split the roles properly, every file has a clear job.
+
+### 📁 The Project Files and Their Roles
+
+Our project has these main files, each wired to the others:
+
+* 🐍 [`main.py`](./main.py): The backend's command center. It creates the **FastAPI** instance, hooks up the **Jinja2** templates folder, mounts static files under `/static`, defines the in-memory list `peopleLst`, sets up index checking via `ValidId`, exposes the **ReST** endpoints (`/api/people` and `/api/people/{id}`), serves the main HTML page at `/` and fires up the server with `uvicorn.run`.
+* 🧬 [`model.py`](./model.py): Defines the `Person` data model by inheriting from **Pydantic**'s `BaseModel`, with the fields `firstname`, `lastname`, `age` and `isMale`, their default values and the validation constraints.
+* 📦 [`requirements.txt`](./requirements.txt): Lists the Python dependencies needed to run the project (`httptools`, `uvicorn`, `fastapi`, `pydantic`, `jinja2`).
+* 🖼️ [`people.html`](./templates/people.html): The HTML template handled by **Jinja2**. It loads the stylesheet, pulls in the JavaScript and draws the table with the quick-insert row and the dynamic `#peopleLst` body.
+* 🎨 [`peoplestyle.css`](./static/css/peoplestyle.css): Defines colors, centered layout, the card-style look of the table, input fields, buttons and icons based on **Material Symbols Outlined**.
+* ⚡ [`js/app.js`](./static/js/app.js): Handles the browser-side logic: reads the fields the user filled in, calls the backend endpoints with `fetch`, rebuilds the HTML table rows and handles inline editing and deletion.
+
+```mermaid
+flowchart TD
+	subgraph Client["🌐 Client Side Browser"]
+		HTML["📄 templates/people.html"]
+		CSS["🎨 static/css/peoplestyle.css"]
+		JS["⚡ static/js/app.js"]
+	end
+	subgraph Server["⚙️ Python Server Side"]
+		MAIN["🐍 main.py"]
+		MODEL["🧬 model.py"]
+		LIST["🗂️ peopleLst in memory"]
+	end
+	HTML -->|"Loads styles"| CSS
+	HTML -->|"Loads script"| JS
+	JS -->|"GET POST PUT DELETE /api/people"| MAIN
+	MAIN -->|"Validates payload"| MODEL
+	MODEL -->|"Person instance"| LIST
+	MAIN -->|"Renders template"| HTML
+```
+
+### 🔄 How the Client-Server Flow Works
+
+Picture a pizzeria: the customer at the table doesn't storm into the kitchen to knead dough or fire up the oven; they ask the waiter, who carries the order to the kitchen and brings the dish back. On the web, something very similar happens:
+
+1. 🚪 **Opening the page:** The browser asks [`main.py`](./main.py) for `GET /`. The server answers with [`people.html`](./templates/people.html) rendered by **Jinja2**, where `url_for('static', ...)` plugs in the right paths for the CSS and for `app.js`.
+2. 📋 **Initial load:** When the page finishes loading (`onload="people()"`), `app.js` calls `GET /api/people`. [`main.py`](./main.py) returns the `peopleLst` list converted to **JSON**, and JavaScript generates the table rows inside `#peopleLst`.
+3. ➕ **Create or edit:** When the user adds or edits a person, `app.js` sends a `POST /api/people` or `PUT /api/people/{id}` request with `Content-Type: application/json` and a **JSON** body. **Pydantic** checks that the data matches `Person` (and `ValidId` checks that the index exists), updates `peopleLst` and returns the result.
+4. 🗑️ **Delete:** When the user removes a row, `app.js` sends `DELETE /api/people/{id}`. [`main.py`](./main.py) checks the index with `ValidId`, removes the element from `peopleLst` with `pop(id)` and replies with the removed element.
+
+```mermaid
+sequenceDiagram
+	autonumber
+	participant B as 🖥️ Browser and app.js
+	participant F as ⚡ FastAPI main.py
+	participant P as 🛡️ Pydantic Person ValidId
+	participant L as 📋 peopleLst
+	B->>F: GET /
+	F-->>B: HTML people.html + CSS and JS links
+	B->>F: GET /api/people
+	F-->>B: JSON people list
+	B->>F: POST /api/people with Person JSON
+	F->>P: Validate fields with Person
+	P-->>F: Valid Person object
+	F->>L: append(p)
+	F-->>B: JSON Person created
+```
+
+### 🔍 Connecting the Dots with What You Already Know
+
+If you've already written programs in **C**, **Java** or **C#**, you'll spot an important architectural difference right away: in a desktop or console program in **C** you read from stdin and write to stdout inside a single local process; here you have **two separate environments** (the browser and the Python server) talking through stateless network messages. Compared with **Java** or **C#** and their heavyweight enterprise frameworks, the setup here is lean and direct, but the principles of separating the **data model**, the **endpoint logic** and the **presentation** stay the same. The **SQL** comparison is handy too: here `peopleLst` lives in the RAM of the Python process, not in a persistent on-disk table, so when the server restarts the list starts out empty again.
+
+| 🧱 Aspect | 🖥️ Local Script or C/Java Console | 🌐 FastAPI + JS Web App |
+| --- | --- | --- |
+| 🗺️ Where the UI runs | Same process or local window | Browser via HTML, CSS and JavaScript |
+| 📡 Data exchange | In-memory variables or files/streams | HTTP requests with JSON payloads |
+| 💾 Data storage | Files or database | Here `peopleLst` in RAM (no DB) |
+| 🧩 Organization | Local functions/classes | Pydantic models, FastAPI routes, templates and scripts |
+
+### 🎯 Hands-On Challenge
+
+1. 🧭 List the six main project files and write one line for each saying what would break if it were missing.
+2. 🔄 Sketch on paper what happens when a user clicks the delete button for a person: which functions in `app.js` and in `main.py` come into play?
+3. 🧠 Compare the in-memory `peopleLst` with a table in a relational **SQL** database: what happens to the data if you shut down and restart the server?
+
+#### Reflection 🏃‍♂️
+
+*Every well-placed step on a clear map beats a hundred blind sprints in the dark.*
+
+<a id="cap02-EN"></a>
+
+## 🧪 Chapter 2: Virtual Environment and [`requirements.txt`](./requirements.txt) — Prepping the Playing Field
+
+Imagine having to enter two dance competitions on the same afternoon: a breakdance battle in super-flexible shoes and a tango contest in smooth-soled ones. 🕺 If you wore the same pair for everything, or if everything got tossed into the same unlabeled closet, sooner or later a clash would be born. In **Python**, the **Virtual Environment** (`venv`) does exactly this job: it creates an isolated environment with its own interpreter and its own installed libraries, separate from the system-wide Python install and from your other projects.
+
+### 🛠️ Creating and Activating the Virtual Environment
+
+Let's look at the commands to type in the terminal, starting from the project's root folder. On **Windows** (Command Prompt `cmd.exe`), the classic sequence is:
+
+```cmd
+python -m venv .env
+.env\Scripts\activate.bat
+```
+
+Let's break down what each command does:
+
+* `python -m venv .env` asks the standard `venv` module to create a `.env` folder containing a copy/link of the Python interpreter and the tools to manage isolated packages.
+* `.env\Scripts\activate.bat` runs the activation script in the Windows Command Prompt, tweaking the session's environment variables (like `PATH`) so that `python` and `pip` point to the `.env` environment. When activation works, the prompt usually shows the `(.env)` prefix.
+
+What if you work in **PowerShell** on Windows or on **Unix-like** systems (Linux or macOS)? Here are the equivalent commands:
+
+```powershell
+python -m venv .env
+.env\Scripts\Activate.ps1
+```
+
+```bash
+python3 -m venv .env
+source .env/bin/activate
+```
+
+> ⚠️ **Heads-up:** Remember that activating the virtual environment only holds for the **single terminal session** you have open. If you close the terminal and open a new one, you'll have to reactivate `.env` before running the project's commands.
+
+### 📦 Installing Dependencies with `requirements.txt`
+
+Once the virtual environment is active, we need to install the libraries listed in [`requirements.txt`](./requirements.txt). Here's the file's content:
+
+```text
+httptools
+uvicorn
+fastapi
+pydantic
+jinja2
+```
+
+To install everything in one go, the recommended command on **Windows** is:
+
+```cmd
+python -m pip install -r requirements.txt
+```
+
+Using `python -m pip` is a best practice because it guarantees you're calling the `pip` tied to the very Python interpreter that's active right now, avoiding mix-ups between multiple versions installed on your computer. On **Unix-like** systems (with the environment already active) the command is the same, or you can use `python3`:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+### ⚖️ Quick Comparison with Other Ecosystems
+
+If you come from **Java** (with Maven or Gradle) or **C#** (with NuGet and `.csproj` files), you'll recognize the idea right away: a declarative file listing the project's dependencies. And if you've written **C** with external libraries, you know how touchy it can get to make headers, compiler flags and system paths line up. With `venv` plus `requirements.txt` in **Python**, you keep your system environment clean and make the installation reproducible on another machine.
+
+### 🎯 Hands-On Challenge
+
+1. 🧪 Create a test folder, generate a virtual environment called `.env`, activate it and use `python --version` to check which interpreter is answering.
+2. 📦 Check the content of [`requirements.txt`](./requirements.txt) and install the five listed packages using `python -m pip install -r requirements.txt`.
+3. 🔄 Try deactivating the environment (`deactivate`) and reactivating it, both on Windows and (if you have a Bash/WSL shell or Linux/macOS) with `source .env/bin/activate`.
+
+#### Reflection 🕺
+
+*A good dancer checks the floor before the first spin; a good programmer isolates the environment before installing packages.*
+
+<a id="cap03-EN"></a>
+
+## ⚡ Chapter 3: What Are FastAPI, ASGI and Uvicorn — The Jet Engine of Your Backend
+
+Imagine a lightning-fast superhero who doesn't just run, but reads the flight plan, checks the fuel is the right kind and even preps the route map before taking off. 🦸‍♀️ In Python, **FastAPI** is a modern, fast web framework built on Python's standard **type hints** (type annotations) for building **WebAPIs** and web applications.
+
+### 🚀 What FastAPI Is For and Why People Love It
+
+When you write a web API, you have to deal with plenty of repetitive details: routing URLs to the right functions, reading parameters from the request, validating incoming data, turning results into **JSON**, handling errors and documenting endpoints. **FastAPI** automates most of that work by leaning on **Pydantic** for the data and on the **ASGI** standard for talking to the web server.
+
+Let's look at a slice of [`main.py`](./main.py) to see the spot where the application is born:
+
+```python
+from uvicorn import run
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+app = FastAPI(
+	title = 'People Management CLI'
+)
+```
+
+Here `app = FastAPI(title = 'People Management CLI')` creates the application's main object, to which we'll then hook up the routes (`@app.get`, `@app.post`, `@app.put`, `@app.delete`), the static files and the templates.
+
+### 🔌 ASGI and Uvicorn: How Packets Reach Python
+
+To understand how **FastAPI** receives requests from the network, we need to zoom in on two building blocks:
+
+* 🌐 **ASGI** (**Asynchronous Server Gateway Interface**): The standard Python interface between an asynchronous web server and a Python web application. It lets you handle HTTP connections asynchronously (with `async` and `await`), supporting modern features beyond the classic synchronous model.
+* 🦄 **Uvicorn**: A fast **ASGI** server built on `uvloop` and `httptools` (which also shows up in our [`requirements.txt`](./requirements.txt) for speedy HTTP protocol parsing). **Uvicorn** listens on the network port, receives the bytes of the HTTP request, translates them according to the **ASGI** standard and hands them to `app` in **FastAPI**.
+
+```mermaid
+flowchart LR
+	Client["🌍 HTTP Client"] -->|"TCP and HTTP connection"| Uvicorn["🦄 Uvicorn ASGI Server"]
+	Uvicorn -->|"ASGI event scope receive send"| FastAPI["⚡ FastAPI app"]
+	FastAPI -->|"HTTP and JSON response"| Uvicorn
+	Uvicorn -->|"HTTP response bytes"| Client
+```
+
+### 🔄 A Nod to Other Languages
+
+If you've seen **Java** with Spring Boot or **C#** with ASP.NET Core, the concept of a built-in or hosted HTTP server that forwards requests to annotated controllers/handlers will ring a bell. In **Python**, splitting the **ASGI** server (**Uvicorn**) from the web framework (**FastAPI**) makes the role of each component crystal clear.
+
+### 🎯 Hands-On Challenge
+
+1. ⚡ Explain in your own words the difference between **FastAPI**, **ASGI** and **Uvicorn** using the analogy of a restaurant or a train station.
+2. 🔍 Looking at the first lines of [`main.py`](./main.py), figure out which modules come from `fastapi` and which from `uvicorn`.
+3. 🧩 Why is `httptools` in [`requirements.txt`](./requirements.txt) alongside `uvicorn`? Try to work it out from its name and its HTTP-parsing role.
+
+#### Reflection 🦸‍♀️
+
+*Even the fastest superhero needs a solid track to unload all that power onto.*
+
+<a id="cap04-EN"></a>
+
+## 🎛️ Chapter 4: `main.py` and Startup — `run`, `reload`, `host` and `port`
+
+Imagine a supervillain who wants to pause a city's security system without rebooting the entire headquarters every time a line of the plan changes: they need a clear control panel where every knob (`host`, `port`, `reload`) has a precise effect. 🦹‍♂️ In [`main.py`](./main.py), the final block under `if __name__ == '__main__':` configures and launches the **Uvicorn** server, pointing right at the **FastAPI** `app` instance.
+
+### 🚀 The Startup Block in `main.py`
+
+Let's look at the final portion of [`main.py`](./main.py):
+
+```python
+if __name__ == '__main__':
+	run(
+		'main:app',
+		http = 'httptools',
+		host = '0.0.0.0',
+		port = 3000,
+		reload = True
+	)
+```
+
+Let's go through each argument passed to `uvicorn.run(...)`:
+
+* `'main:app'`: Names the Python module (`main`) and the attribute inside that module (`app`) that represents the **ASGI** application. Passing the string `'main:app'` instead of the already-instantiated `app` object is essential when you turn on auto-reload, because the supervisor process has to be able to re-import the module from scratch whenever files change.
+* `http = 'httptools'`: Specifies which HTTP parser implementation to use to interpret incoming requests.
+* `host = '0.0.0.0'`: Sets the network address the server keeps listening on. Using `0.0.0.0` means accepting connections on all the machine's available network interfaces (including `127.0.0.1` / `localhost` and, if the firewall and the local network allow it, LAN addresses too).
+* `port = 3000`: Sets the TCP port the server listens on for HTTP requests (for example `http://localhost:3000` or `http://127.0.0.1:3000`).
+* `reload = True`: Turns on **auto-reload** for development. When you edit and save a watched source file, the server restarts the workers so you can test changes right away without manually stopping and relaunching the command.
+
+```mermaid
+flowchart TD
+	A["▶️ Running python main.py"] --> B{"__name__ == '__main__'"}
+	B -->|"Yes"| C["🎛️ Calls uvicorn.run main:app"]
+	C --> D["🌐 Listens on host 0.0.0.0 at port 3000"]
+	C --> E["⚡ httptools HTTP parser"]
+	C --> F{"reload == True"}
+	F -->|"Yes file change"| G["🔄 Automatic application restart"]
+	F -->|"No"| H["📌 Stable process without watch"]
+```
+
+### 💻 Starting from the Terminal on Windows and Unix-Like Systems
+
+You can start the server by running the [`main.py`](./main.py) file directly with the `.env` virtual environment active, or by calling `uvicorn` from the command line. On **Windows** (after activating with `.env\Scripts\activate.bat`):
+
+```cmd
+python main.py
+```
+
+```cmd
+uvicorn main:app --host 0.0.0.0 --port 3000 --reload
+```
+
+On **Unix-like** systems (Linux or macOS, with `.env` activated):
+
+```bash
+python main.py
+```
+
+```bash
+uvicorn main:app --host 0.0.0.0 --port 3000 --reload
+```
+
+> 💡 **Practical detail:** In production you usually avoid `reload = True`, because constantly watching files for changes eats resources and is meant for local development, but during your experiments in the school lab or at home it's super handy.
+
+### 🔗 Comparison with Other Languages
+
+If you've set up a **Java** server (say, with a `main` class that launches an embedded server on a specific port) or a **C** program with `socket`, `bind` and `listen` on `INADDR_ANY`, you'll recognize the logic of `host` and `port` right away. In **C** you'd have to write dozens of lines to handle sockets, addresses and the accept loop; here `run(...)` wraps it all up in one readable call.
+
+| ⚙️ Startup Parameter | 🎯 Practical Meaning | 🧪 Dev Usage Example |
+| --- | --- | --- |
+| `'main:app'` | Module and ASGI object to load | Imports `app` from `main.py` |
+| `http = 'httptools'` | HTTP protocol parsing engine | Fast parsing of headers and requests |
+| `host = '0.0.0.0'` | Network interfaces being listened on | Reachable locally and on the network interface |
+| `port = 3000` | TCP port of the web service | Access via port `3000` |
+| `reload = True` | Automatic reload on changes | Handy while you write code and test |
+
+### 🎯 Hands-On Challenge
+
+1. 🎛️ Start [`main.py`](./main.py), open your browser at the port `3000` address and watch the logs printed in the terminal when you load the page.
+2. 🔄 With `reload = True` active, change the `port` value or add a comment in [`main.py`](./main.py) and save: what does **Uvicorn** note down in the console?
+3. 🌐 Explain the practical difference between `host = '127.0.0.1'` and `host = '0.0.0.0'` when you're working on a PC connected to the school network.
+
+#### Reflection 🦹‍♂️
+
+*Even the most elaborate plan only works if you know which channel you're broadcasting on and which port you're listening on.*
+
+<a id="cap05-EN"></a>
+
+## 🌐 Chapter 5: HTTP, JSON and REST — Web Call Etiquette
+
+Imagine a troupe of acrobats passing equipment to each other during a high-altitude act: they can't shout long sentences or make up new rules every second. 🤸‍♀️ They need a shared language that's clear and predictable. On the web, this etiquette rests on **HTTP**, **JSON** and the **REST** architectural style (often written **ReST**).
+
+### 📡 HTTP: Methods, URLs and Messages
+
+The **HTTP** protocol (**HyperText Transfer Protocol**) works like a Q&A dialogue: a **client** (like the browser or a script) sends a **request** to a **server**, and the server sends back a **response**. Every request contains:
+
+* 🧭 An **HTTP method** that expresses the intent of the operation (`GET`, `POST`, `PUT`, `DELETE`, and others).
+* 🔗 A **URL path** (for example `/` or `/api/people` or `/api/people/0`) that identifies the resource or the access point.
+* 🧾 **Headers** with metadata, like `Content-Type` or `Accept`.
+* 📦 A **body**, optional in `GET` or `DELETE`, but central in `POST` and `PUT` when you send structured data.
+
+The server's response in turn includes a **status code** (like `200` for success, `404` or `422` for resources not found or invalid data, `500` for internal errors), the headers and the response body.
+
+### 📦 JSON: The Lightweight Format for Swapping Data
+
+**JSON** (**JavaScript Object Notation**) is a lightweight text format that's readable by humans and machines alike, based on key-value pairs (`{ ... }`) and ordered lists (`[ ... ]`). Even though it was born in the JavaScript ecosystem, today **JSON** is a universal lingua franca between **Python**, **JavaScript**, **Java**, **C#**, mobile apps and web services.
+
+Here's an example of a person object in **JSON**, matching the fields of our project:
+
+```json
+{
+	"firstname": "Ada",
+	"lastname": "Lovelace",
+	"age": 36,
+	"isMale": false
+}
+```
+
+### 🏛️ What REST / ReST Means in a WebAPI
+
+**REST** (**Representational State Transfer**) isn't a library or a protocol different from **HTTP**, but a set of architectural conventions for designing web services. In a **ReST WebAPI**:
+
+* 🗂️ Resources are represented by clean URLs (in our project `/api/people` for the collection of people and `/api/people/{id}` for a single element identified by its index).
+* 🎭 **HTTP methods** map actions onto resources: `GET` to read, `POST` to create, `PUT` to replace/update, `DELETE` to remove.
+* 🕊️ Communication is typically **stateless** (no session state kept on the server between one call and the next): each request carries everything needed to be understood.
+
+```mermaid
+flowchart LR
+	GET["📥 GET /api/people"] -->|"Reads list"| R1["📋 JSON array of people"]
+	POST["➕ POST /api/people"] -->|"Creates new record"| R2["✅ JSON object created"]
+	PUT["✏️ PUT /api/people/id"] -->|"Updates record id"| R3["🔄 JSON object updated"]
+	DEL["🗑️ DELETE /api/people/id"] -->|"Removes record id"| R4["🧹 JSON object removed"]
+```
+
+### 🔀 Path Parameter vs Query Parameter: The Key Difference
+
+When you send information in the URL of an HTTP request, you need to tell **Path Parameters** and **Query Parameters** apart:
+
+* 🛣️ **Path Parameter**: An integral part of the URL path that identifies a specific resource. In our [`main.py`](./main.py), in `/api/people/{id}`, `{id}` is a path parameter: for example `/api/people/2` points to the element at position `2`.
+* 🔎 **Query Parameter**: Shows up after the question mark `?` as `key=value` pairs (separated by `&`), like `/api/people?limit=10&sort=asc`. It's typically used to filter, sort, search or paginate results without changing the main identity of the resource.
+
+| 🧭 Feature | 🛣️ Path Parameter | 🔎 Query Parameter |
+| --- | --- | --- |
+| 📍 Position in the URL | Inside the path, before `?` | After `?`, in `key=value` format |
+| 🎯 Typical purpose | Identify a specific resource | Filter, search, sort or paginate |
+| 🧩 Example | `/api/people/0` | `/api/people?min_age=18&active=true` |
+| 🏗️ In our code | Used in `/api/people/{id}` | Not used in the current `main.py` endpoints |
+
+### ⚖️ Quick Comparison with SQL and Typed Languages
+
+If you think of an **SQL** table, `GET /api/people` looks like a `SELECT` on the whole set, `POST /api/people` like an `INSERT`, `PUT /api/people/{id}` like an update on a specific row and `DELETE /api/people/{id}` like a `DELETE` on that row. Compared with **Java** or **C#**, where you often define DTO classes or records with explicit types, in **Python** **FastAPI** combines type hints and **Pydantic** to automatically read and validate path parameters and **JSON** bodies.
+
+### 🎯 Hands-On Challenge
+
+1. 🛣️ Look at the URL `/api/people/1` and the URL `/api/people?age=17`: say which is the **path parameter** and which is the **query parameter**.
+2. 📦 Write out by hand a valid **JSON** object representing a person with first name `"Alan"`, last name `"Turing"`, age `41` and `isMale` set to `true`.
+3. 🎭 Match each of the four methods `GET`, `POST`, `PUT` and `DELETE` to the corresponding operation on the project's resources.
+
+#### Reflection 🤸‍♀️
+
+*A clean catch mid-air only works when both of you already know where the next hand lands.*
+
+<a id="cap06-EN"></a>
+
+## 🛡️ Chapter 6: Pydantic and `model.py` — `BaseModel` and `Field` for Data with Muscle
+
+Imagine a ballerina on stage: she carries herself with elegance, but under the slippers and the costume are trained muscles holding up every jump and every spin. 💃 In our backend, data coming in from the outside can't just stroll in blindfolded like some random dictionary: you need a strong structure that checks types, lengths and ranges. And that's where **Pydantic** steps in with [`model.py`](./model.py).
+
+### 🧬 Breaking Down `model.py`
+
+Let's open [`model.py`](./model.py) and read every single line:
+
+```python
+from pydantic import BaseModel, Field
+
+class Person(BaseModel):
+	firstname:str	=	Field(description= 'firstname', default= 'firstname', min_length= 2, max_length= 50)
+	lastname:str	=	Field(description= 'lastname', default= 'lastname', min_length= 2, max_length= 50)
+	age:int			=	Field(description= 'age', default= 17, ge= 0, le= 100)
+	isMale:bool		=	Field(description= 'gender', default= True)
+```
+
+Let's see what this code does:
+
+* the base class of **Pydantic** for creating validated data models, and `Field`, the function that lets you attach metadata and constraints to each field.
+* `class Person`: Defines the `Person` model. By inheriting from `BaseModel`, `Person` isn't just a plain class with attributes: it knows how to validate incoming data, convert compatible types when it makes sense, expose the fields as attributes (`p.firstname`, `p.age`, etc.) and plug natively into **FastAPI** and into the API's **JSON** schema.
+* Declares `firstname` as a string (`str`), with default value `'firstname'`, description `'firstname'`, a minimum length of `2` characters (`min_length= 2`) and a maximum length of `50` characters (`max_length= 50`).
+* Same structure for `lastname`: a string between `2` and `50` characters, with default value `'lastname'`.
+* Declares `age` as an integer (`int`), with default value `17`, and enforces two numeric constraints: `ge= 0` means **greater than or equal to** `0` and `le= 100` means **less than or equal to** `100`.
+* Declares `isMale` as a boolean (`bool`), with description `'gender'` and default value `True`.
+
+```mermaid
+flowchart TD
+	Input["📥 Incoming data dict or JSON"] --> BM["🛡️ Person BaseModel"]
+	BM --> F1["🔤 firstname str min 2 max 50"]
+	BM --> F2["🔤 lastname str min 2 max 50"]
+	BM --> F3["🔢 age int ge 0 le 100"]
+	BM --> F4["🔘 isMale bool default True"]
+	F1 --> OK{"✅ All constraints met"}
+	F2 --> OK
+	F3 --> OK
+	F4 --> OK
+	OK -->|"Yes"| Inst["✨ Valid Person object"]
+	OK -->|"No"| Err["🚫 Validation error"]
+```
+
+### 🧪 Constraints at a Glance
+
+| 🏷️ Field | 🧬 Type | ⚙️ `Field` Constraints | 📌 Default |
+| --- | --- | --- | --- |
+| `firstname` | `str` | Length from `2` to `50` characters | `'firstname'` |
+| `lastname` | `str` | Length from `2` to `50` characters | `'lastname'` |
+| `age` | `int` | `0` less than or equal to `age` less than or equal to `100` | `17` |
+| `isMale` | `bool` | No extra numeric/text constraints | `True` |
+
+### 🔍 Comparison with Other Languages
+
+If you know **Java** or **C#**, you can think of `Person` as a data class (or DTO / model) with typed properties and validation rules. In **C**, on the other hand, a `struct` only holds the layout of the fields in memory and doesn't automatically check the values you assign: if you write an out-of-range number or a string that's too long, you have to check everything by hand. **Pydantic** combines the clarity of a type declaration in **Python** with automatic, declarative validation.
+
+### 🎯 Hands-On Challenge
+
+1. 🧪 Try picturing a payload with `firstname: "A"` and `age: 150`: which `Person` constraint in [`model.py`](./model.py) gets violated in each of the two fields?
+2. 🔢 Explain what the abbreviations `ge` and `le` mean when applied to `age` in the `Person` model.
+3. 🧬 What are the four attributes exposed by a valid `Person` instance?
+
+#### Reflection 💃
+
+*Grace on stage comes from muscles trained to respect every limit without losing fluidity.*
+
+
+<a id="cap07-EN"></a>
+
+## 🔄 Chapter 7: JSON Serialization and Deserialization — Translating Between Client and Server
+
+Imagine a superhero on an international mission who only speaks Italian and meets an ally who only understands Japanese: without a fast, reliable interpreter, they can't even swap the coordinates of the meeting point. 🦸‍♂️ On the web, the browser (with JavaScript) and the server (with Python) live in different environments and exchange data through the **HTTP** protocol. To understand each other without misunderstandings, they use **JSON** and two fundamental operations: **deserialization** and **serialization**.
+
+### 📥 Deserialization: From JSON Text to Python Objects
+
+When the client sends a `POST` or `PUT` request with a **JSON** body, what travels over the network is bytes/text representing a JSON structure. **Deserialization** is the process by which the server reads that JSON data, parses it, converts it into the matching types and turns it into structures/objects the Python code can use (like an instance of `Person` defined in [`model.py`](./model.py)).
+
+Let's see how [`main.py`](./main.py) receives a `Person` object in the `POST` and `PUT` endpoints:
+
+```python
+@app.post('/api/people', tags=['people'])
+async def add_person(p:Person):
+	peopleLst.append(p)
+	return p
+```
+
+```python
+@app.put('/api/people/{id}', tags=['people'])
+async def modify_person(p:Person, id:ValidId):
+	peopleLst[id] = p
+	return p
+```
+
+When the request with a JSON body comes in, **FastAPI** and **Pydantic** take care of deserializing the JSON payload, validating it against the `Person` rules and handing the `add_person` or `modify_person` function a ready-made `p` object, already an instance of `Person`.
+
+### 📤 Serialization: From Python Structures to JSON in the HTTP Response
+
+**Serialization** is the reverse trip: the server takes a Python structure or object (for example the `Person` object returned by `add_person` or the `peopleLst:list[Person]` list returned by `show_people`) and turns it into a **JSON** representation to send in the body of the HTTP response.
+
+Let's see in [`main.py`](./main.py) how data gets returned:
+
+```python
+@app.get('/api/people', tags=['people'])
+async def show_people():
+	return peopleLst
+```
+
+When `show_people()` returns `peopleLst` (which holds `Person` objects), **FastAPI** serializes the list and each `Person` element into JSON so the client can receive them and read them easily in JavaScript.
+
+```mermaid
+flowchart LR
+	A["🌐 Client sends JSON"] -->|"1. Deserialization and validation"| B["🛡️ Person object in Python"]
+	B -->|"2. Processing in main.py"| C["📋 peopleLst"]
+	C -->|"3. Serialization to JSON"| D["📡 HTTP response with JSON"]
+	D -->|"4. JSON.parse or res.json"| E["⚡ Object in JavaScript"]
+```
+
+### 🧾 HTTP Headers and `Content-Type`
+
+In **HTTP** packets, the **headers** travel with the request and the response to describe the content being exchanged. When you send **JSON** data in a request (as we'll see in more detail in the `app.js` chapter), the `Content-Type: application/json` header tells the server the request body is formatted as **JSON**. Likewise, in the response, the `Content-Type` header tells the client the format of the returned data.
+
+| 🔄 Direction | 🧩 Operation | 📥 Input | 📤 Output |
+| --- | --- | --- | --- |
+| Client to Server | Deserialization | Request body in JSON format | Validated `Person` object in Python |
+| Server to Client | Serialization | `Person` object or `list[Person]` | Response body in JSON format |
+
+### ⚖️ Comparison with Other Languages
+
+If you've ever hand-written a function in **C** to read a line of text and fill a `struct`, or saved a `struct` to a file, you know how easy it is to get offsets or types wrong. In **Java** or **C#** there are dedicated libraries (like Jackson/Gson in Java or `System.Text.Json` in C#) that map objects to JSON. In **FastAPI** with **Pydantic**, this conversion happens in a tightly integrated way with Python's type annotations.
+
+### 🎯 Hands-On Challenge
+
+1. 🔄 Explain in your own words the difference between **serialization** and **deserialization** in the context of a `POST /api/people` call.
+2. 🧾 What is the `Content-Type: application/json` header for when the client sends data to the server?
+3. 📋 What does `show_people()` in [`main.py`](./main.py) return from the Python code's point of view, and what does the client end up receiving over the web?
+
+#### Reflection 🦸‍♂️
+
+*A good translator doesn't change the meaning of the message: they only swap the alphabet so both sides can understand each other instantly.*
+
+<a id="cap08-EN"></a>
+
+## 🎯 Chapter 8: `Annotated` and `AfterValidator` — Custom Checks with Style
+
+Imagine a supervillainess who sets a laser trap on a vault door: it's not enough for the person to be dressed nicely, they also need a valid pass for that exact corridor. 🦹‍♀️ Sometimes a field's standard constraints (like "it's an `int`") aren't enough: you need a tailor-made rule tied to the current state of the application. In [`main.py`](./main.py), this happens with the `id` index used to access the `peopleLst` list.
+
+### 🧰 Breaking Down `check_index` and `ValidId`
+
+Let's read the part of [`main.py`](./main.py) dedicated to the `peopleLst` list and to `ValidId`:
+
+```python
+from typing import Annotated
+from pydantic import AfterValidator
+
+peopleLst:list[Person] = []
+
+def check_index(v: int) -> int:
+	assert v >= 0 and v < len(peopleLst), 'Invalid index'
+	return v
+
+ValidId = Annotated[int, AfterValidator(check_index)]
+```
+
+Let's see how these pieces work together:
+
+* `peopleLst:list[Person] = []`: Creates an empty in-memory list meant to hold objects of type `Person`.
+* `check_index(v: int) -> int`: A validation function that receives an integer `v` and uses `assert v >= 0 and v < len(peopleLst), 'Invalid index'` to verify that the index is greater than or equal to `0` and strictly less than the current length of `peopleLst` (so it falls within the valid indexes from `0` up to `len(peopleLst) - 1`). If the check passes, it returns `v`.
+* `Annotated[int, AfterValidator(check_index)]`: `Annotated` (imported from `typing`) lets you attach one or more pieces of metadata or validators to a base type (`int`). `AfterValidator(check_index)` (imported from `pydantic`) tells **Pydantic** to run `check_index` **after** the value has been parsed/validated as an `int`.
+* `ValidId = Annotated[int, AfterValidator(check_index)]`: Creates a reusable type alias called `ValidId`. That way, in routes that take `id:ValidId`, **FastAPI** and **Pydantic** automatically apply validation through `check_index`.
+
+```mermaid
+flowchart TD
+	Raw["🔢 Value received for id"] --> IntCheck["⚙️ Conversion and int type check"]
+	IntCheck -->|"Valid as int"| After["🔎 AfterValidator check_index"]
+	After --> Cond{"0 less than or equal to v and v less than len peopleLst"}
+	Cond -->|"True"| ReturnV["✅ Returns v as ValidId"]
+	Cond -->|"False"| Fail["❌ Validation fails Invalid index"]
+```
+
+### 🔍 Where `ValidId` Is Used in `main.py`
+
+In [`main.py`](./main.py), `ValidId` shows up in the signature of two endpoints:
+
+* `delete_person(id:ValidId)` on `DELETE /api/people/{id}`
+* `modify_person(p:Person, id:ValidId)` on `PUT /api/people/{id}`
+
+Thanks to `id:ValidId`, if someone asks to edit or delete a negative index or an index outside the current bounds of `peopleLst`, validation catches the problem before the operation ever hits the list.
+
+### ⚖️ Comparison with Other Languages
+
+In **C**, accessing `peopleLst[id]` with an out-of-bounds index can cause **undefined behavior** or an instant crash from out-of-memory access. In **Java** or **C#**, an out-of-range index throws runtime exceptions like `IndexOutOfBoundsException` or `ArgumentOutOfRangeException`. Here `Annotated` together with `AfterValidator` expresses the check right in the type of the `ValidId` parameter, making the rule explicit in the Python code.
+
+### 🎯 Hands-On Challenge
+
+1. 🧪 Suppose `peopleLst` holds `2` elements (so the valid indexes are `0` and `1`): what's the outcome of `check_index` for `v = 0`, `v = 2` and `v = -1`?
+2. 🔎 What does the name `AfterValidator` tell you about when the `check_index` function runs?
+3. 🏷️ In which two endpoints of [`main.py`](./main.py) is the `ValidId` type used?
+
+#### Reflection 🦹‍♀️
+
+*Checking the gateway before triggering the mechanism keeps the whole system from missing its target.*
+
+<a id="cap09-EN"></a>
+
+## 🛠️ Chapter 9: CRUD Endpoints — Create, Read, Update and Delete People
+
+Imagine a marathoner who manages the entry list for a race: she has to be able to register a new athlete, read the full roster, update a participant's details and pull a bib number if someone drops out. 🏃‍♀️ In the world of **ReST WebAPIs**, these four fundamental operations are called **CRUD**: **C**reate, **R**ead, **U**pdate and **D**elete.
+
+### 📋 The Four CRUD Operations in `main.py`
+
+Let's examine the routes defined in [`main.py`](./main.py) under the `['people']` tag:
+
+```python
+@app.post('/api/people', tags=['people'])
+async def add_person(p:Person):
+	peopleLst.append(p)
+	return p
+
+@app.get('/api/people', tags=['people'])
+async def show_people():
+	return peopleLst
+
+@app.delete('/api/people/{id}', tags=['people'])
+async def delete_person(id:ValidId):
+	return peopleLst.pop(id)
+
+@app.put('/api/people/{id}', tags=['people'])
+async def modify_person(p:Person, id:ValidId):
+	peopleLst[id] = p
+	return p
+```
+
+Let's go through each endpoint in detail:
+
+* **Create (`POST /api/people` -> `add_person(p:Person)`):** Receives an object `p` validated as `Person`, adds it to the end of `peopleLst` with `peopleLst.append(p)` and returns `p`.
+* **Read (`GET /api/people` -> `show_people()`):** Takes no parameters and returns the whole `peopleLst` list, which will be serialized to JSON.
+* **Delete (`DELETE /api/people/{id}` -> `delete_person(id:ValidId)`):** Receives `{id}` as a path parameter validated through `ValidId`, removes and returns the element at position `id` via `peopleLst.pop(id)`.
+* **Update (`PUT /api/people/{id}` -> `modify_person(p:Person, id:ValidId)`):** Receives the new object `p` (`Person`) and the index `id` (`ValidId`), overwrites the element at position `id` with `peopleLst[id] = p` and returns `p`.
+
+```mermaid
+flowchart LR
+	subgraph CRUD["🛠️ CRUD Operations on peopleLst"]
+		C["➕ Create POST /api/people peopleLst.append p"]
+		R["📖 Read GET /api/people return peopleLst"]
+		U["✏️ Update PUT /api/people/id peopleLst id = p"]
+		D["🗑️ Delete DELETE /api/people/id peopleLst.pop id"]
+	end
+```
+
+### 🔍 Notes on `async def` and the `['people']` Tag
+
+Notice two recurring details in these endpoints:
+
+* `async def`: The endpoint functions are declared as asynchronous coroutines (`async def`), in line with the async ecosystem of **FastAPI** and **Uvicorn**.
+* `tags=['people']`: Groups these endpoints under the `people` label in the interactive documentation that **FastAPI** generates automatically (like Swagger UI at `/docs` or ReDoc at `/redoc`).
+
+| 🔤 CRUD Letter | 🌐 HTTP Method | 🔗 Path | ⚙️ Function in `main.py` | 📦 Action on `peopleLst` |
+| --- | --- | --- | --- | --- |
+| **C**reate | `POST` | `/api/people` | `add_person(p:Person)` | `peopleLst.append(p)` |
+| **R**ead | `GET` | `/api/people` | `show_people()` | Returns `peopleLst` |
+| **U**pdate | `PUT` | `/api/people/{id}` | `modify_person(p:Person, id:ValidId)` | `peopleLst[id] = p` |
+| **D**elete | `DELETE` | `/api/people/{id}` | `delete_person(id:ValidId)` | `peopleLst.pop(id)` |
+
+### ⚖️ Comparison with SQL and Other Languages
+
+In **SQL**, **C** maps to `INSERT`, **R** to `SELECT`, **U** to `UPDATE` and **D** to `DELETE`. Compared with an **SQL** query on a table with an auto-increment primary key, here the position in `peopleLst` acts as the index (`id`): when you `pop(id)`, the following elements shift down a position. That's typical behavior for in-memory indexed lists, and a classic gotcha worth keeping in mind when you use positional indexes.
+
+### 🎯 Hands-On Challenge
+
+1. 🛠️ Which function in [`main.py`](./main.py) runs to update the data of a person who's already in the list, and what parameters does it receive?
+2. 🗑️ What exactly does `peopleLst.pop(id)` do inside `delete_person`?
+3. 🏷️ What is the `tags=['people']` parameter for in the `@app.post`, `@app.get`, `@app.delete` and `@app.put` decorators?
+
+#### Reflection 🏃‍♀️
+
+*Every mile of the course has its own pace: add, read, fix, and let go of what you no longer need.*
+
+<a id="cap10-EN"></a>
+
+## 🎨 Chapter 10: Jinja2 and [`people.html`](./templates/people.html) — Giving the Page an HTML Face
+
+Imagine a dancer who has memorized every step but still has to put on the right costume and walk out on stage in front of the audience. 🕺 So far we've seen how the backend works with **FastAPI** and **Pydantic**, but a user in the browser wants to see a nicely structured **HTML** page. This is where **Jinja2** (the template engine) and [`people.html`](./templates/people.html) come in.
+
+### 🔗 Wiring Up `Jinja2Templates` and the `/` Route in `main.py`
+
+Let's see how [`main.py`](./main.py) configures **Jinja2** and answers the `GET /` request:
+
+```python
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+
+templates = Jinja2Templates (
+	directory = 'templates'
+)
+
+@app.get('/', response_class = HTMLResponse)
+async def home(req:Request):
+	return templates.TemplateResponse( req, 'people.html', { } )
+```
+
+Let's look at the key details:
+
+* `Jinja2Templates (directory = 'templates')`: Tells **FastAPI** that the HTML templates live in the [`templates`](./templates) folder.
+* `@app.get('/', response_class = HTMLResponse)`: Binds the root route `/` to the `home` function and specifies that the response is of type `HTMLResponse`.
+* `templates.TemplateResponse( req, 'people.html', { } )`: Takes the request `req:Request`, the template file name [`'people.html'`](./templates/people.html) and the context dictionary `{ }` (empty because in this project the table's dynamic data gets loaded later via JavaScript).
+
+### 🧩 What's Inside [`people.html`](./templates/people.html)
+
+Let's go through the main parts of [`people.html`](./templates/people.html):
+
+```html
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+...
+<body onload="people()">
+<script src="{{url_for('static', path='js/app.js')}}"></script>
+
+```
+
+Notice two key things:
+
+1. **Jinja2 `{{ url_for(...) }}` expressions:** **Jinja2** evaluates the expressions wrapped in `{{ ... }}` server-side before sending the HTML to the browser. `url_for('static', path='css/peoplestyle.css')` and `url_for('static', path='js/app.js')` dynamically resolve the URL to the static files mounted at `/static`.
+2. **`onload="people()"`:** As soon as the page finishes its initial load, the browser invokes the JavaScript function `people()` defined in `app.js` to populate the table.
+
+Now let's look at the table structure in [`people.html`](./templates/people.html):
+
+```html
+<table>
+<thead>
+<tr>
+<th>firstname</th>
+<th>lastname</th>
+<th>age</th>
+<th>gender</th>
+<th id="gear" colspan="2"><span class="ms-icon">settings</span></th>
+</tr>
+<tr>
+<td><input type="text" id="firstname_X" placeholder="(firstname)" aria-label="firstname" required /></td>
+<td><input type="text" id="lastname_X" placeholder="(lastname)" aria-label="lastname" required /></td>
+<td><input type="number" id="age_X" placeholder="(age)" aria-label="age" min="0" max="100" required /></td>
+<td>
+<select id="isMale_X" aria-label="isMale" required >
+	<option disabled selected></option>
+	<option value="true">♂</option>
+	<option value="false">♀</option>
+</select>
+</td>
+<td id="backspace" onclick="erase()"><span class="ms-icon ms-btn">backspace</span></td>
+<td id="add" onclick="addPerson()"><span class="ms-icon ms-btn">add</span></td>
+</tr>
+</thead>
+<tbody id="peopleLst">
+</tbody>
+</table>
+```
+
+Here's how the table is organized:
+
+* **First `<thead>` row:** Headers `firstname`, `lastname`, `age`, `gender` and a cell with `colspan="2"` (`id="gear"`) that hosts the `settings` icon.
+* **Second `<thead>` row:** The quick-insert bar with inputs `#firstname_X`, `#lastname_X`, `#age_X` (with `min="0"` and `max="100"`), the `<select id="isMale_X">` dropdown with options `true` (`♂`) and `false` (`♀`), and the two action buttons `#backspace` (`onclick="erase()"`) and `#add` (`onclick="addPerson()"`).
+* **`<tbody id="peopleLst">`:** The table body, initially empty, which `app.js` will fill dynamically.
+
+```mermaid
+flowchart TD
+	Req["🌐 GET /"] --> Home["⚙️ main.py home req"]
+	Home --> J2["🎨 Jinja2 TemplateResponse people.html"]
+	J2 --> Res["📄 HTML with url_for CSS and JS"]
+	Res --> Load["⚡ Browser loads CSS and JS"]
+	Load --> OnLoad["🔄 onload runs people in app.js"]
+```
+
+### ⚖️ Comparison with Other Languages
+
+If you know **Java** (say with Thymeleaf or JSP) or **C#** (with Razor), the server-side templating mechanism that generates HTML from a model or context will feel familiar. Here the `{{ ... }}` syntax belongs to **Jinja2**, one of the most widespread template engines in the Python ecosystem.
+
+### 🎯 Hands-On Challenge
+
+1. 🔗 What is `url_for('static', path='css/peoplestyle.css')` for inside [`people.html`](./templates/people.html)?
+2. ⌨️ What are the `id`s of the quick-insert fields in the second `<thead>` row, and which functions get called when you click `backspace` and `add`?
+3. 📋 Why is `<tbody id="peopleLst">` empty in the initial HTML?
+
+#### Reflection 🕺
+
+*The stage really lights up when the template brings the right structure together at the exact moment of the entrance.*
+
+<a id="cap11-EN"></a>
+
+## 💅 Chapter 11: Static Files and CSS — Dressing the Table with Class
+
+Imagine an acrobat nailing a perfect handstand on a bar, but with the lights off and a faded costume: the technical move is there, but the visual impact is a whole different story. 🤸‍♂️ On the web, **HTML** gives the structure and **CSS** gives the look, the colors, the spacing and the icons. Let's see how **FastAPI** serves static files and how [`peoplestyle.css`](./static/css/peoplestyle.css) shapes the interface.
+
+### 🗂️ Mounting the `/static` Folder in `main.py`
+
+In [`main.py`](./main.py), the `static` folder is attached to the application through `StaticFiles`:
+
+```python
+from fastapi.staticfiles import StaticFiles
+
+app.mount(
+	'/static',
+	app = StaticFiles(directory = 'static'),
+	name = 'static'
+)
+```
+
+Thanks to `app.mount('/static', app = StaticFiles(directory = 'static'), name = 'static')`, any file in the `static` folder (like `css/peoplestyle.css` or `js/app.js`) can be served straight from the server under the `/static/...` path.
+
+### 🎨 CSS Variables, Table Cards and Action States
+
+In [`peoplestyle.css`](./static/css/peoplestyle.css), we find several interesting styling choices:
+
+```css
+:root {
+	--bg-color: #0f172a;
+	--card-bg: #1e293b;
+	--text-color: #f8fafc;
+	--text-muted: #94a3b8;
+	--accent-color: #38bdf8;
+	--accent-hover: #0ea5e9;
+	--danger-color: #f87171;
+	--success-color: #4ade80;
+	--border-color: #334155;
+	--radius: 12px;
+}
+
+```
+
+The **custom properties** (CSS variables) declared in `:root` centralize the dark palette (`#0f172a` for the background, `#1e293b` for the card, `#38bdf8` as the accent color, `#f87171` for danger/delete, `#4ade80` for save) and the corner radius (`12px`).
+
+Let's also see how the icons and the edit/delete states are handled through `::before` pseudo-elements and **Material Symbols Outlined**:
+
+```css
+/* Normal state: edit */
+.toggle_on::before {
+	content: "edit";
+	color: var(--accent-color);
+	font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Editing state: save */
+.toggle_off::before {
+	content: "check_circle";
+	color: var(--success-color);
+	font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Normal state: delete */
+.delete::before {
+	content: "delete";
+	color: var(--danger-color);
+}
+
+/* Editing state: cancel */
+.abort::before {
+	content: "close";
+	color: var(--text-muted);
+}
+```
+
+Notice how the same row can change its visual look just by swapping classes (`toggle_on` -> `toggle_off` to save, and `delete` -> `abort` to cancel the edit), showing the glyph name (`edit`, `check_circle`, `delete`, `close`) through `content` and the **Material Symbols Outlined** font.
+
+```mermaid
+flowchart LR
+	Norm["✏️ Normal mode: toggle_on and delete"] -->|"Click edit"| Edit["💾 Edit mode: toggle_off and abort"]
+	Edit -->|"Click save or cancel or reload"| Norm
+```
+
+### ⚖️ Comparison with Other Languages
+
+Unlike the compute or control logic in **Python**, **Java**, **C#** or **C**, **CSS** is a declarative styling language: it describes **how** the selected elements should look and react to states like `:hover` or to a class change. Centralizing colors in `:root` has an upside similar to using constants in a program: if you want to change the accent color of the whole interface, you tweak a single spot.
+
+### 🎯 Hands-On Challenge
+
+1. 🎨 Which line in [`main.py`](./main.py) makes the files in the `static` folder reachable at the `/static` URL?
+2. 🔄 Which CSS classes indicate, respectively, the normal state and the save state while editing a row?
+3. 🌈 Try to spot in [`peoplestyle.css`](./static/css/peoplestyle.css) which variables in `:root` control the overall background (`body`) and the color tied to deletion.
+
+#### Reflection 🤸‍♂️
+
+*A well-calibrated balance doesn't weigh the movement down: it makes it sharp even at the limit.*
+
+<a id="cap12-EN"></a>
+
+## ⚙️ Chapter 12: JavaScript, `fetch` and `async/await` in `app.js` — Making the Browser Talk to the API
+
+Imagine a ballerina chatting in real time with the stage crew during the show: she sends a signal when she enters, asks for the updated list of cues, tweaks a detail on the fly or removes a prop, without the whole theater having to close its doors and reopen. 💃 In the browser, this asynchronous dialogue with the server happens in [`app.js`](./static/js/app.js) using **`fetch`**, **Promises** and **`async/await`**.
+
+### 📡 How `fetch` and `requestJson` Work
+
+The global function **`fetch(url, options)`** in modern browsers fires off an **HTTP** request to `url` and returns a **Promise** that resolves with a `Response` object once the response headers arrive from the server.
+
+Let's look at `requestJson` in [`app.js`](./static/js/app.js):
+
+```javascript
+const API_URL = './api/people';
+const $ = (selector) => document.querySelector(selector);
+
+// Perform a JSON HTTP request and throw on non-OK responses
+const requestJson = async (url, options = {}) => {
+	const res = await fetch(url, options);
+	if (!res.ok) throw new Error(`HTTP ${res.status}`);
+	return res.json();
+};
+```
+
+Let's see what happens line by line:
+
+* `const res = await fetch(url, options);`: `await` suspends the execution of the `async` function until the `Promise` returned by `fetch` resolves into `res` (`Response`), without blocking the whole browser thread.
+* ``if (!res.ok) throw new Error(`HTTP ${res.status}`);``: Checks `res.ok` (which is `true` for HTTP status codes in the `200–299` range). If the response isn't `ok` (for example because of a validation error or an invalid index), it throws an error with the HTTP status code.
+* `return res.json();`: Reads the body of the HTTP response and **deserializes** it from **JSON** text into JavaScript structures/objects (also through a `Promise`, awaited via `return`).
+
+### ➕ Read, Create, Update and Delete in `app.js`
+
+Let's see how `app.js` uses `requestJson` for all the **CRUD** operations:
+
+```javascript
+// CREATE: add a new person record
+const addPerson = async () => {
+	const person = {
+		firstname: $('#firstname_X')?.value.trim() ?? '',
+		lastname: $('#lastname_X')?.value.trim() ?? '',
+		age: Number.parseInt($('#age_X')?.value.trim() ?? '', 10),
+		isMale: $('#isMale_X')?.value === 'true'
+	};
+	if (!isValidPerson(person)) {
+		alert('Something is wrong!');
+		return;
+	}
+	try {
+		await requestJson(API_URL, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(person)
+		});
+		await people();
+	} catch (err) {
+		console.error('Failed to create person:', err);
+		alert('Unable to add person.');
+	}
+};
+```
+
+Look at how the `POST` request is built and sent:
+
+1. It reads the values from the `#firstname_X`, `#lastname_X`, `#age_X` and `#isMale_X` fields, converting `age` to a base-`10` integer with `Number.parseInt(..., 10)` and `isMale` to a boolean by comparing against `'true'`.
+2. It checks the data on the client with `isValidPerson(person)`.
+3. It calls `requestJson(API_URL, ...)` passing `method: 'POST'`, the header `headers: { 'Content-Type': 'application/json' }` and `body: JSON.stringify(person)` (which **serializes** the JavaScript `person` object into a **JSON** string).
+4. After success, it waits on `await people()` to refresh the table in the DOM.
+
+Let's also look at `personList`, `modifyPerson`, `removePerson` and `people` in [`app.js`](./static/js/app.js):
+
+```javascript
+// READ: fetch the full list of people from the server
+const personList = async () => {
+	try {
+		const data = await requestJson(API_URL);
+		return Array.isArray(data) ? data : [];
+	} catch (err) {
+		console.error('Failed to load people:', err);
+		return [];
+	}
+};
+
+// UPDATE: update an existing person record by index
+const modifyPerson = async (id = -1, person = {}) => {
+	try {
+		const updated = await requestJson(`${API_URL}/${id}`, {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(person)
+		});
+		console.log('Updated person:', updated);
+		await people();
+	} catch (err) {
+		console.error('Failed to update person:', err);
+		alert('Unable to update record.');
+	}
+};
+
+// DELETE: remove a person record by index
+const removePerson = async (id = -1) => {
+	try {
+		const deleted = await requestJson(`${API_URL}/${id}`, { method: 'DELETE' });
+		console.log('Deleted person:', deleted);
+		await people();
+	} catch (err) {
+		console.error('Failed to delete person:', err);
+		alert('Unable to delete record.');
+	}
+};
+```
+
+Finally, `editPerson(id)` turns the cells of row `id` into `<input>` and `<select>` fields for inline editing, switches the classes of `#toggle_${id}` and `#abort_${id}` to `toggle_off` and `abort`, and fires `modifyPerson(id, updatedPerson)` on save; meanwhile `people()` regenerates the HTML inside `#peopleLst` and calls `erase()` to clear the form at the top.
+
+```mermaid
+sequenceDiagram
+	autonumber
+	participant U as 👆 User
+	participant JS as ⚡ app.js
+	participant F as 🌐 fetch HTTP
+	participant API as 🐍 FastAPI main.py
+	U->>JS: Click add or edit or delete
+	JS->>JS: Reads fields and validates isValidPerson
+	JS->>F: fetch with JSON.stringify and Content-Type application/json
+	F->>API: POST or PUT or DELETE request
+	API-->>F: HTTP response with JSON
+	F-->>JS: res.json deserialized
+	JS->>JS: Updates table with people and clears fields with erase
+```
+
+### ⚖️ Comparison with Other Languages
+
+If you know **Java** or **C#**, the `async` / `await` construct will remind you of async handling based on `CompletableFuture` or `Task` / `async` / `await` in C#: it's for writing async code that reads top to bottom without freezing the user interface. The key difference here is that the code runs inside the browser's JavaScript engine and talks to the **Python** server via **HTTP** and **JSON**.
+
+### 🎯 Hands-On Challenge
+
+1. 📡 In `requestJson`, what happens if the server answers with an HTTP code outside the `200–299` range (for example a validation error)?
+2. 🔄 Explain the difference between `JSON.stringify(person)` and `res.json()` in `app.js`.
+3. ✏️ Which functions get wired, respectively, to the save/edit buttons (`#toggle_${id}`) and to the delete/cancel buttons (`#abort_${id}`) when a row is in edit mode?
+
+#### Reflection 💃
+
+*Every async step finds its rhythm when you know how to wait for the right cue without stopping the music.*
+
+<a id="conclusioni-EN"></a>
+
+## 🏁 Final Thoughts: What You've Built and Where to Go Next
+
+Congrats on sticking with the whole journey! 🎉 By putting the pieces of this project together, you've built a complete **ReST WebAPI** with **FastAPI**, structured validation with **Pydantic** (`BaseModel`, `Field`, `Annotated`, `AfterValidator`), HTML rendering with **Jinja2**, styling with **CSS** and asynchronous browser-side interaction with **JavaScript** (`fetch`, `async/await`).
+
+### 🌟 What You Can Now Do on Your Own
+
+* 🛠️ Set up a **virtual environment** in **Python** and install dependencies from [`requirements.txt`](./requirements.txt) on Windows and Unix-like systems.
+* ⚡ Launch an **ASGI** application with **Uvicorn** using parameters like `'main:app'`, `host`, `port` and `reload`.
+* 🛡️ Define validated models with **Pydantic** and custom checks with `Annotated` and `AfterValidator`.
+* 🔄 Handle **JSON** **serialization** and **deserialization** between client and server, and tell **Path Parameters** and **Query Parameters** apart.
+* 🎨 Wire together **Jinja2** templates, **CSS** static files and asynchronous **HTTP** calls in **JavaScript** to pull off **CRUD** operations.
+
+### 🚀 Natural Next Steps
+
+When you're ready to push this project even further, you could look at future upgrades like hooking up a persistent database (for example via **SQL**) in place of the in-memory `peopleLst` list, beefing up the validation checks and the HTTP errors, or splitting the code into separate modules as the application grows. For now, you already have a solid base in your hands to read, understand and modify the code with confidence! 💪
+
+<a id="mappa-EN"></a>
+
+## 🧠 Final Concept Map
+
+```mermaid
+mindmap
+	root((🚀 Python FastAPI Jinja2 ReST))
+		🧪 Environment and Startup
+			venv and requirements.txt
+			ASGI and Uvicorn
+			main:app host port reload
+		🌐 Web and Protocols
+			HTTP GET POST PUT DELETE
+			JSON serialization and deserialization
+			Path Parameter vs Query Parameter
+			Content-Type header
+		🛡️ Data Validation
+			Pydantic BaseModel and Field
+			Annotated and AfterValidator
+			ValidId on peopleLst
+		🎨 Frontend and Interaction
+			Jinja2 templates/people.html
+			StaticFiles and CSS peoplestyle.css
+			JavaScript fetch and async/await
+```
 
 ---
 
@@ -76,6 +1173,8 @@ flowchart LR
 	B -->|"Rendering HTML"| E["🎨 Jinja2 people.html"]
 	E -->|"Stile e icone"| F["💅 CSS e File Statici"]
 ```
+
+<a id="cap01-IT"></a>
 
 ## 🗺️ Capitolo 1: La Mappa del Tesoro — Architettura del Progetto e Flusso Client-Server
 
@@ -160,6 +1259,8 @@ Se avete già scritto programmi in **C**, **Java** o **C#**, notate subito una d
 
 *Ogni passo ben piazzato su una mappa chiara vale più di cento corse a vuoto nel buio.*
 
+<a id="cap02-IT"></a>
+
 ## 🧪 Capitolo 2: Virtual Environment e [`requirements.txt`](./requirements.txt) — Preparare il Campo da Gioco
 
 Immaginate di dover partecipare a due gare di ballo lo stesso pomeriggio: una di breakdance con scarpe super flessibili e una di tango con scarpe dalla suola liscia. 🕺 Se usaste lo stesso paio di scarpe per tutto, o se mettessero tutto nello stesso armadio senza etichette, prima o poi nascerà un conflitto. In **Python**, il **Virtual Environment** (`venv`) serve esattamente a questo: crea un ambiente isolato con il proprio interprete e le proprie librerie installate, separato dall'installazione globale di Python sul sistema e dagli altri progetti.
@@ -233,6 +1334,8 @@ Chi arriva da **Java** (con Maven o Gradle) o da **C#** (con NuGet e file `.cspr
 #### Riflessione 🕺
 
 *Un buon ballerino controlla il pavimento prima del primo giro; un buon programmatore isola l'ambiente prima di installare pacchetti.*
+
+<a id="cap03-IT"></a>
 
 ## ⚡ Capitolo 3: Cos'è FastAPI, ASGI e Uvicorn — Il Motore a Reazione del Tuo Backend
 
@@ -373,6 +1476,8 @@ Chi ha configurato un server **Java** (ad esempio con una classe `main` che avvi
 
 *Anche il piano più elaborato funziona solo se sai su quale canale stai trasmettendo e su quale porta stai ascoltando.*
 
+<a id="cap05-IT"></a>
+
 ## 🌐 Capitolo 5: HTTP, JSON e REST — Il Galateo delle Chiamate sul Web
 
 Immaginate un gruppo di acrobati che si passano attrezzi durante un numero ad alta quota: non possono urlare frasi lunghe o improvvisare regole ogni secondo. 🤸‍♀️ Serve un linguaggio condiviso, chiaro e prevedibile. Sul web, questo galateo si basa su **HTTP**, **JSON** e sullo stile architetturale **REST** (spesso indicato come **ReST**).
@@ -446,6 +1551,8 @@ Se pensate a una tabella **SQL**, `GET /api/people` assomiglia a una `SELECT` su
 #### Riflessione 🤸‍♀️
 
 *Una presa pulita a mezz'aria funziona solo quando entrambi sanno già dove cade la mano successiva.*
+
+<a id="cap06-IT"></a>
 
 ## 🛡️ Capitolo 6: Pydantic e `model.py` — `BaseModel` e `Field` per Dati con i Muscoli
 
@@ -586,6 +1693,8 @@ Se in **C** avete mai scritto a mano una funzione per leggere una stringa di tes
 
 *Un buon traduttore non cambia il senso del messaggio: cambia solo l'alfabeto così che entrambe le parti possano capirsi al volo.*
 
+<a id="cap08-IT"></a>
+
 ## 🎯 Capitolo 8: `Annotated` e `AfterValidator` — Controlli Personalizzati con Stile
 
 Immaginate una super cattiva che mette una trappola laser su una porta blindata: non basta che la persona sia vestita bene, deve anche avere il pass valido per quel corridoio preciso. 🦹‍♀️ A volte i vincoli standard di un campo (come "è un `int`") non bastano: serve una regola su misura legata allo stato attuale dell'applicazione. In [`main.py`](./main.py), questo accade con l'indice `id` usato per accedere alla lista `peopleLst`.
@@ -645,6 +1754,8 @@ In **C**, accedere a `peopleLst[id]` con un indice fuori dai limiti può causare
 #### Riflessione 🦹‍♀️
 
 *Controllare il varco prima di far scattare il meccanismo evita che l'intero sistema finisca fuori bersaglio.*
+
+<a id="cap09-IT"></a>
 
 ## 🛠️ Capitolo 9: Gli Endpoint CRUD — Creare, Leggere, Aggiornare e Cancellare Persone
 
@@ -830,6 +1941,8 @@ Se conoscete **Java** (ad esempio con Thymeleaf o JSP) o **C#** (con Razor), il 
 
 *Il palco si illumina davvero quando il template unisce la struttura giusta al momento esatto dell'ingresso.*
 
+<a id="cap11-IT"></a>
+
 ## 💅 Capitolo 11: File Statici e CSS — Vestire la Tabella con Classe
 
 Immaginate un acrobata che esegue una verticale perfetta su una barra, ma con le luci spente e un costume sbiadito: il gesto tecnico c'è, ma l'impatto visivo è tutt'altra cosa. 🤸‍♂️ Nel web, **HTML** dà la struttura e il **CSS** dà l'aspetto visivo, i colori, gli spazi e le icone. Vediamo come **FastAPI** espone i file statici e come [`peoplestyle.css`](./static/css/peoplestyle.css) modella l'interfaccia.
@@ -924,6 +2037,8 @@ A differenza della logica di calcolo o controllo in **Python**, **Java**, **C#**
 
 *Un equilibrio ben calibrato non appesantisce il movimento: lo rende nitido anche al limite.*
 
+<a id="cap12-IT"></a>
+
 ## ⚙️ Capitolo 12: JavaScript, `fetch` e `async/await` in `app.js` — Far Parlare il Browser con l'API
 
 Immaginate una ballerina che dialoga in tempo reale con la regia durante lo spettacolo: manda un segnale quando entra in scena, chiede l'elenco delle battute aggiornate, aggiorna un dettaglio al volo o rimuove un oggetto di scena, senza che l'intero teatro debba chiudere le porte e riaprire. 💃 Nel browser, questo dialogo asincrono con il server avviene in [`app.js`](./static/js/app.js) usando **`fetch`**, **Promises** e **`async/await`**.
@@ -954,7 +2069,7 @@ Vediamo cosa accade riga per riga:
 
 ### ➕ Lettura, Creazione, Modifica ed Eliminazione in `app.js`
 
-Vediamo come `app.js` usa `requestJson` per tutte le operazioni **CRUD**:
+Vediamo come [`app.js`](./static/js/app.js) usa `requestJson` per tutte le operazioni **CRUD**:
 
 ```javascript
 // CREATE: add a new person record
@@ -1065,6 +2180,8 @@ Se conoscete **Java** o **C#**, il costrutto `async` / `await` vi ricorderà la 
 
 *Ogni passo asincrono trova il suo ritmo quando sai aspettare la battuta giusta senza fermare la musica.*
 
+<a id="conclusioni-IT"></a>
+
 ## 🏁 Considerazioni Finali: Cosa Hai Costruito e Dove Andare Ora
 
 Complimenti per aver seguito tutto il percorso! 🎉 Mettendo insieme i pezzi di questo progetto avete costruito una **WebAPI ReST** completa con **FastAPI**, validazione strutturata con **Pydantic** (`BaseModel`, `Field`, `Annotated`, `AfterValidator`), rendering HTML con **Jinja2**, stile con **CSS** e interazione asincrona lato browser con **JavaScript** (`fetch`, `async/await`).
@@ -1080,6 +2197,8 @@ Complimenti per aver seguito tutto il percorso! 🎉 Mettendo insieme i pezzi di
 ### 🚀 Prossimi Passi Naturali
 
 Quando vorrete spingere ancora oltre questo progetto, potrete valutare in futuro evoluzioni come collegare un database persistente (per esempio tramite **SQL**) al posto della lista in memoria `peopleLst`, rafforzare i controlli di validazione e gli errori HTTP, oppure strutturare il codice in moduli separati man mano che l'applicazione cresce. Per ora, avete già tra le mani una base solida per leggere, capire e modificare il codice con sicurezza! 💪
+
+<a id="mappa-IT"></a>
 
 ## 🧠 Mappa Finale dei Concetti
 
@@ -1104,7 +2223,6 @@ mindmap
 			StaticFiles e CSS peoplestyle.css
 			JavaScript fetch e async/await
 ```
-
 
 <a href="#TOP">&utrif; top &utrif;</a>
 
