@@ -38,7 +38,7 @@ Think of it as the chapters of a long video: every entry comes with its own read
 - [📂 Chapter 6: Text Files, r, w and a](#cap06-EN) (8 min)
 - [🧩 Chapter 7: Multi-File Projects](#cap07-EN) (6 min)
 - [🛠️ Chapter 8: Make and Makefiles](#cap08-EN) (8 min)
-- [🔍 Chapter 9: es0 vs es1, a Guided Reading](#cap09-EN) (7 min)
+- [🔍 Chapter 9: es-0 vs es-1, a Guided Reading](#cap09-EN) (7 min)
 - [🐛 Chapter 10: Classic Bugs and How to Hunt Them Down](#cap10-EN) (6 min)
 - [🏁 Final Thoughts](#finali-EN) (2 min)
 - [🗺️ Concept Map](#mappa-EN) (1 min)
@@ -72,25 +72,25 @@ flowchart LR
 	E --> F["📂 Files"]
 	F --> G["🧩 Multi-file"]
 	G --> H["🛠️ Make"]
-	H --> I["🔍 es0 vs es1"]
+	H --> I["🔍 es-0 vs es-1"]
 	I --> J["🐛 Classic bugs"]
 ```
 
 The order is no accident. First we figure out **where** data lives (ch. 1), then **how** we package it (ch. 2), then how we ask for more (ch. 3 and 4) and how we link it together (ch. 5). Only after that do we save it to disk (ch. 6) and organize the project (ch. 7 and 8). At the end we put it all to the test by reading two real programs (ch. 9) and learning how to keep them from blowing up (ch. 10).
 
-### 📂 The Playground: the es0 and es1 Folders
+### 📂 The Playground: the es-0 and es-1 Folders
 
 We'll work on **two versions of the same program**. Both read 2D points (`x`, `y` pairs) from a text file, keep them in memory and print them. What changes is how they keep them.
 
 ```
 readme-IT.md
-es0/
+es-0/
 	main.c
 	PointsLib.c
 	PointsLib.h
 	pointsList.txt
 	Makefile
-es1/
+es-1/
 	main.c
 	PointsLib.c
 	PointsLib.h
@@ -98,12 +98,12 @@ es1/
 	Makefile
 ```
 
-| 🏷️ | 📁 es0 | 📁 es1 |
+| 🏷️ | 📁 es-0 | 📁 es-1 |
 |---|---|---|
 | 🧠 Point container | Array of structs, fixed size | Linked list, variable size |
 | 📍 Where the data lives | Stack | Heap |
 | 💾 Persistence | Reading and writing (append) on a file | Reading from a file, writing (append) to a second file |
-| 🔗 Code | [`main.c`](./es0/main.c), [`PointsLib.c`](./es0/PointsLib.c), [`PointsLib.h`](./es0/PointsLib.h) | [`main.c`](./es1/main.c), [`PointsLib.c`](./es1/PointsLib.c), [`PointsLib.h`](./es1/PointsLib.h) |
+| 🔗 Code | [`main.c`](./es-0/main.c), [`PointsLib.c`](./es-0/PointsLib.c), [`PointsLib.h`](./es-0/PointsLib.h) | [`main.c`](./es-1/main.c), [`PointsLib.c`](./es-1/PointsLib.c), [`PointsLib.h`](./es-1/PointsLib.h) |
 
 > 🎯 Throughout the guide you'll only see **snippets** of code. The complete code lives in the linked files: open them next to the guide, because reading them in full is part of the training.
 
@@ -118,7 +118,7 @@ A few icons keep coming back, and they tell you right away what kind of block yo
 | 🔖 Icon | 📖 Meaning |
 |---|---|
 | 🎮 | Real-life example: video games, cars, food, hanging out with friends |
-| 🐛 | Bug hunt: a **deliberate** flaw in the es0 or es1 code |
+| 🐛 | Bug hunt: a **deliberate** flaw in the es-0 or es-1 code |
 | 🧪 | Your turn: a mini exercise, no solution provided |
 | 📌 | Remember: the rule in one line |
 
@@ -240,7 +240,7 @@ A common mix-up is thinking that a "pointer to the heap" lives on the heap. It d
 | `Point2D* p = malloc(sizeof *p);` | Stack | Heap |
 | `LinkedList* points = NULL;` in `main` | Stack | Nowhere, for now |
 
-The es1 case is the last one: `points` is a tiny 8-byte variable on the stack of `main`. As the points get read, the variable will start pointing to a node on the heap, which in turn points to another node, and so on.
+The es-1 case is the last one: `points` is a tiny 8-byte variable on the stack of `main`. As the points get read, the variable will start pointing to a node on the heap, which in turn points to another node, and so on.
 
 ```mermaid
 flowchart LR
@@ -257,7 +257,7 @@ Keep this picture in mind: we'll come back to it every time a pointer starts to 
 
 ### 🎬 Who Calls Whom: Frames in Action
 
-In es0 the `main` function declares the array and calls `readPoints`. Here's what happens to the stack:
+In es-0 the `main` function declares the array and calls `readPoints`. Here's what happens to the stack:
 
 ```mermaid
 sequenceDiagram
@@ -318,7 +318,7 @@ A **structure** (`struct`) fixes the problem: it bundles data, even of different
 
 ### 🧱 Declaring a Struct
 
-In the file [`PointsLib.h`](./es0/PointsLib.h) of es0 you'll find:
+In the file [`PointsLib.h`](./es-0/PointsLib.h) of es-0 you'll find:
 
 ```c
 typedef struct {
@@ -358,7 +358,7 @@ There are two operators, and knowing when to use which is the first real hurdle.
 | You have the struct **variable** | `.` (dot) | `p.x = 1.5;` |
 | You have a **pointer** to the struct | `->` (arrow) | `ptr->x = 1.5;` |
 
-The arrow is just a shortcut: `ptr->x` and `(*ptr).x` are exactly the same thing. The parentheses are there because the dot binds tighter than the asterisk. In the [`main.c`](./es0/main.c) of es0 you'll find both forms side by side, on purpose:
+The arrow is just a shortcut: `ptr->x` and `(*ptr).x` are exactly the same thing. The parentheses are there because the dot binds tighter than the asterisk. In the [`main.c`](./es-0/main.c) of es-0 you'll find both forms side by side, on purpose:
 
 ```c
 Point2D* p = &points[2];
@@ -440,7 +440,7 @@ That's the logic behind the prototypes in `PointsLib.h`: `printPoints` receives 
 
 ### 🧬 Structs and Pointers: Reading an Array of Structs
 
-In [es0](./es-0/) the [reading function](./es-0/PointsLib.c) receives a pointer to the first element of the array and works by index:
+In [es-0](./es-0/) the [reading function](./es-0/PointsLib.c) receives a pointer to the first element of the array and works by index:
 
 ```c
 int readPoints(Point2D* pList, const int size, const char* fname);
@@ -478,7 +478,7 @@ Define a `Car` `struct` with brand (array of char), engine size and year. Declar
 
 ### 🎯 Why You Need It
 
-In the [`main.c`](./es0/main.c) of es0 the array has 10 slots, fixed by the `MAX_POINTS` macro. If the file contains 11 points, the eleventh gets ignored. If it contains 2, eight slots sit unused. To change the limit you have to **edit the code and recompile**.
+In the [`main.c`](./es-0/main.c) of es-0 the array has 10 slots, fixed by the `MAX_POINTS` macro. If the file contains 11 points, the eleventh gets ignored. If it contains 2, eight slots sit unused. To change the limit you have to **edit the code and recompile**.
 
 With `malloc` the question becomes: *how much memory do I need right now?* The answer can come from a file, from the keyboard, from a calculation.
 
@@ -532,9 +532,9 @@ Point2D* many = malloc(n * sizeof *many);	// sizeof of the pointed-to object
 
 If one day `Point2D` becomes `Point3D`, this line stays correct without touching it. It's the difference between saying "one pizza per person" and saying "eight pizzas": the first sentence still holds when your friends become nine.
 
-### 🔨 The Real-World Case in es1
+### 🔨 The Real-World Case in es-1
 
-Open [`PointsLib.c`](./es1/PointsLib.c) in es1. The `appendNode` function starts like this:
+Open [`PointsLib.c`](./es-1/PointsLib.c) in es-1. The `appendNode` function starts like this:
 
 ```c
 LinkedList* newNode = malloc(sizeof(LinkedList));
@@ -562,7 +562,7 @@ There are four rules, and you can remember them like the rules of a car rental:
 3. after `free` you **don't touch** that memory anymore;
 4. you don't return the same key **twice**.
 
-The `freeList` function in es1 shows the first rule in action on lots of blocks:
+The `freeList` function in es-1 shows the first rule in action on lots of blocks:
 
 ```c
 void freeList(LinkedList* pList) {
@@ -578,7 +578,7 @@ void freeList(LinkedList* pList) {
 
 ### 📋 malloc for Multiple Elements: A Hand-Made Array
 
-Let's look at a concrete case where `malloc` replaces the array from es0, to see the difference in approach. The number of points is decided by the user while the program is running:
+Let's look at a concrete case where `malloc` replaces the array from es-0, to see the difference in approach. The number of points is decided by the user while the program is running:
 
 ```c
 int n = 0;
@@ -650,7 +650,7 @@ void* realloc(void* ptr, size_t newSize);
 
 It takes the existing block and a new number of bytes, and returns the address of the resized block.
 
-> 🧭 `realloc` isn't used in the es0 and es1 files. We study it because it's **the natural alternative** to the list: comparing the two will show you why the list exists.
+> 🧭 `realloc` isn't used in the es-0 and es-1 files. We study it because it's **the natural alternative** to the list: comparing the two will show you why the list exists.
 
 ### ⚙️ What It Really Does
 
@@ -774,7 +774,7 @@ Nobody knows the whole route: each stop knows **only** where the next one is. A 
 
 ### 🧱 The Node
 
-Each stop is a **node**: a piece of data plus a pointer to the next node. Here's the declaration in [`PointsLib.h`](./es1/PointsLib.h) of es1:
+Each stop is a **node**: a piece of data plus a pointer to the next node. Here's the declaration in [`PointsLib.h`](./es-1/PointsLib.h) of es-1:
 
 ```c
 typedef Point2D Node;		// the "generic type": only this line changes
@@ -812,7 +812,7 @@ Three pieces you need to know:
 
 ### 🆚 Array vs List, the Full Comparison
 
-| 🏷️ | 📏 Array (es0) | 🔗 List (es1) |
+| 🏷️ | 📏 Array (es-0) | 🔗 List (es-1) |
 |---|---|---|
 | 🧱 Memory layout | Contiguous block | Scattered, linked nodes |
 | 📏 Size | Fixed (`MAX_POINTS`) | Grows node by node |
@@ -827,32 +827,32 @@ Neither one always wins. The array is unbeatable when you know how many elements
 
 ### 🔁 Walking the List
 
-To visit every node you start at `head` and follow `next` until you hit `NULL`. This is the heart of the `printPoints` function in es1:
+To visit every node you start at `head` and follow `next` until you hit `NULL`. This is the heart of the `printPoints` function in es-1:
 
 ```c
 for(const LinkedList* cur = pList; cur != NULL; cur = cur->next)
 	fprintf(outstream, "%.2f\t%.2f\n", cur->node.x, cur->node.y);
 ```
 
-Put it next to the es0 loop:
+Put it next to the es-0 loop:
 
 ```c
-// es0: array
+// es-0: array
 for(int i = 0; i < size && pList != NULL; i++)
 	fprintf(outstream, "%.2f\t%.2f\n", pList[i].x, pList[i].y);
 
-// es1: list
+// es-1: list
 for(const LinkedList* cur = pList; cur != NULL; cur = cur->next)
 	fprintf(outstream, "%.2f\t%.2f\n", cur->node.x, cur->node.y);
 ```
 
 The index `i` became the pointer `cur`, and `i++` became `cur = cur->next`. The stop condition is no longer a number, it's a `NULL`. Notice too that **the list doesn't need the `size` parameter**: it knows on its own when it ends.
 
-> 🐛 **Bug hunt.** In es0 the `pList != NULL` condition sits inside the `for`, and gets checked on *every* iteration even though `pList` never changes. It's a deliberate redundancy: a single check before the loop would do.
+> 🐛 **Bug hunt.** In es-0 the `pList != NULL` condition sits inside the `for`, and gets checked on *every* iteration even though `pList` never changes. It's a deliberate redundancy: a single check before the loop would do.
 
 ### ➕ Appending at the Tail: `appendNode`
 
-The heart of es1 is this [function](./es-1/PointsLib.c):
+The heart of es-1 is this [function](./es-1/PointsLib.c):
 
 ```c
 static int appendNode(LinkedList** head, LinkedList** tail, const Node* n) {
@@ -884,7 +884,7 @@ flowchart TD
 	H --> I["I return 1"]
 ```
 
-Notice that the node is allocated **only after** a point has been successfully read: in the `while` condition of `readPoints`, the order `fscanf(...) == 2 && appendNode(...)` guarantees an empty node is never created. While in es0 you write straight into `pList[count]`, in es1 you first read into a scratch variable (`Node tmp`) and only if everything goes well do you create the node.
+Notice that the node is allocated **only after** a point has been successfully read: in the `while` condition of `readPoints`, the order `fscanf(...) == 2 && appendNode(...)` guarantees an empty node is never created. While in es-0 you write straight into `pList[count]`, in es-1 you first read into a scratch variable (`Node tmp`) and only if everything goes well do you create the node.
 
 > 🐛 **Bug hunt.** `appendNode` sits inside the `while` condition: a function with **side effects** in a condition is hard to read and even harder to debug. It would be clearer to move it into the loop body.
 
@@ -942,7 +942,7 @@ sequenceDiagram
 	Note over M: points now points to the first node
 ```
 
-In es1's `main.c` the first line shows it nicely: you declare `LinkedList* points = NULL;` and pass `&points`.
+In es-1's `main.c` the first line shows it nicely: you declare `LinkedList* points = NULL;` and pass `&points`.
 
 ### 🔄 Alternative: Inserting at the Head
 
@@ -957,7 +957,7 @@ newNode->next = *head;	// the new node points to the old first one
 *head = newNode;				// the new node becomes the first
 ```
 
-The downside is that the order gets **reversed**: the file `A, B, C` would produce the list `C, B, A`. That's why es1 inserts at the tail.
+The downside is that the order gets **reversed**: the file `A, B, C` would produce the list `C, B, A`. That's why es-1 inserts at the tail.
 
 ### 🗑️ Freeing Everything
 
@@ -989,7 +989,7 @@ Write a function `int listLength(const LinkedList* list)` that walks the list an
 
 So far everything the program knows vanishes when it ends. **Persistence** means making data outlive the execution by writing it to disk. Like a video game save: turn off the console, and the next day your hero is right where you left him.
 
-**Text** files are the simplest kind: they contain readable characters, and any editor can open them. Your [`pointsList.txt`](./es1/pointsList.txt) is made like this:
+**Text** files are the simplest kind: they contain readable characters, and any editor can open them. Your [`pointsList.txt`](./es-1/pointsList.txt) is made like this:
 
 ```
 0.12	0.34
@@ -1055,7 +1055,7 @@ Two details that always cause confusion:
 
 #### 🕳️ The feof Trap
 
-In the [`PointsLib.c`](./es0/PointsLib.c) of es0 the loop contains `!feof(f)`. It sounds reasonable ("while the file isn't finished"), but `feof` becomes true **only after** a failed read attempt. The correct check is already the `fscanf(...) == 2`: the other one is redundant.
+In the [`PointsLib.c`](./es-0/PointsLib.c) of es-0 the loop contains `!feof(f)`. It sounds reasonable ("while the file isn't finished"), but `feof` becomes true **only after** a failed read attempt. The correct check is already the `fscanf(...) == 2`: the other one is redundant.
 
 > 🐛 **Bug hunt.** `!feof(f)` is useless in both versions, and in other contexts it's a straight-up bug (the last line gets processed twice). Golden rule: **check the value returned by the read, not `feof`**.
 
@@ -1081,7 +1081,7 @@ if(outstream == NULL)
 
 Calling `printPoints(list, NULL)` prints to the screen, `printPoints(list, "out.txt")` writes to the file. One function, two behaviors, and an automatic plan B.
 
-> 🐛 **Bug hunt.** In es0 the closing is `if(fname != NULL || outstream != stdout) fclose(outstream);`. If `fopen` fails, `outstream` goes back to `stdout` but `fname != NULL` is still true: the program **closes the screen**! In es1 the condition is simplified to `outstream != stdout`. Can you explain why that's enough?
+> 🐛 **Bug hunt.** In es-0 the closing is `if(fname != NULL || outstream != stdout) fclose(outstream);`. If `fopen` fails, `outstream` goes back to `stdout` but `fname != NULL` is still true: the program **closes the screen**! In es-1 the condition is simplified to `outstream != stdout`. Can you explain why that's enough?
 
 ### 🎮 An Example: Saving the Game
 
@@ -1170,9 +1170,9 @@ Every call to `fscanf(f, "%lf\t%lf", ...)` does three things: it skips leading w
 
 That's why the `== 2` check is the only truly reliable one: it covers end of file, incomplete lines and corrupted lines **in a single test**.
 
-### 📈 What Happens on Every Run of es0
+### 📈 What Happens on Every Run of es-0
 
-Here's a surprise, and it's deliberate. In es0 the program **reads** from `pointsList.txt` and then **appends** the same points to the same file. Starting from 3 lines:
+Here's a surprise, and it's deliberate. In es-0 the program **reads** from `pointsList.txt` and then **appends** the same points to the same file. Starting from 3 lines:
 
 | 🔢 Run | 📖 Points read | ➕ Points added | 📄 Lines at the end |
 |---|---|---|---|
@@ -1184,13 +1184,13 @@ Here's a surprise, and it's deliberate. In es0 the program **reads** from `point
 
 The file doubles until it hits the `MAX_POINTS` cap, then grows by 10 at a time. It's like putting the photocopier in a loop on the very sheet you're copying.
 
-In es1 the choice is different: it reads from `pointsList.txt` and appends to a **second file**, `pointsListOut.txt`. The input never changes and the output is a log that grows on every run, like a diary.
+In es-1 the choice is different: it reads from `pointsList.txt` and appends to a **second file**, `pointsListOut.txt`. The input never changes and the output is a log that grows on every run, like a diary.
 
 > 📌 **Remember:** `"r"` reads (and the file must exist), `"w"` wipes and starts over, `"a"` adds at the end. You check `fopen`, you check `fscanf == 2`, you close with `fclose`.
 
 #### 🧪 Your turn
 
-In es1, change the open mode from `"a"` to `"w"` and run the program three times: what does `pointsListOut.txt` contain? Then restore `"a"` and repeat.
+In es-1, change the open mode from `"a"` to `"w"` and run the program three times: what does `pointsListOut.txt` contain? Then restore `"a"` and repeat.
 
 #### Reflection 🍩
 
@@ -1210,7 +1210,7 @@ A restaurant has a **menu** (what you can order) and a **kitchen** (how it gets 
 | 👥 Who reads it | Anyone using the library | Whoever writes it, and the linker |
 | 🔨 Compiled? | No, it gets **included** | Yes, it produces an `.o` file |
 
-In our project: [`PointsLib.h`](./es1/PointsLib.h) is the menu, [`PointsLib.c`](./es1/PointsLib.c) is the kitchen and [`main.c`](./es1/main.c) is the customer placing the order.
+In our project: [`PointsLib.h`](./es-1/PointsLib.h) is the menu, [`PointsLib.c`](./es-1/PointsLib.c) is the kitchen and [`main.c`](./es-1/main.c) is the customer placing the order.
 
 ### 📜 Anatomy of a Header
 
@@ -1258,7 +1258,7 @@ It's like the stamp on your wrist at a club: if you already have the stamp, you 
 
 ### 🔒 `static`: Private Functions
 
-In [`PointsLib.c`](./es1/PointsLib.c) of es1 the `appendNode` function is declared `static`. That means it's visible **only inside that file**: `main.c` can't call it, and it doesn't appear in the header. It's the kitchen having a tool that isn't on the menu. As far as the main program is concerned, only `readPoints` matters, while `appendNode` is an internal detail.
+In [`PointsLib.c`](./es-1/PointsLib.c) of es-1 the `appendNode` function is declared `static`. That means it's visible **only inside that file**: `main.c` can't call it, and it doesn't appear in the header. It's the kitchen having a tool that isn't on the menu. As far as the main program is concerned, only `readPoints` matters, while `appendNode` is an internal detail.
 
 ### 🏭 From Source to Executable: The Stages
 
@@ -1359,7 +1359,7 @@ If you touch `PointsLib.c`, only `PointsLib.o` and `main` need rebuilding. `main
 
 ### 📜 Our Makefile
 
-It's identical in [`es0`](./es0/Makefile) and in [`es1`](./es1/Makefile): it works in both because the **file names** are the same.
+It's identical in [`es-0`](./es-0/Makefile) and in [`es-1`](./es-1/Makefile): it works in both because the **file names** are the same.
 
 ```makefile
 CC = gcc
@@ -1480,7 +1480,7 @@ Here's everything you need to type, for **both** versions. The steps are the sam
 #### 🅰️ With make
 
 ```
-cd es0					# I enter the folder (for es1: cd es1)
+cd es-0					# I enter the folder (for es-1: cd es-1)
 make						# compile
 ./main					# run
 make clean			# delete .o files and executable
@@ -1489,7 +1489,7 @@ make clean			# delete .o files and executable
 #### 🅱️ By Hand
 
 ```
-cd es0																										@# for es1: cd es1
+cd es-0																										@# for es-1: cd es-1
 gcc -std=c99 -Wall -pedantic -o main main.c PointsLib.c	# compile and link
 ./main																										# run
 rm -f main																								# clean up
@@ -1508,14 +1508,14 @@ rm -f main																								# clean up
 #### 🧭 Five Details That Save the Day
 
 1. **The `./` in front of `main`**. The current folder isn't in the command search path: without `./` the terminal looks for `main` elsewhere and doesn't find it.
-2. **Run the program from the `es0` (or `es1`) folder.** The names `pointsList.txt` and `pointsListOut.txt` are relative to the folder **you launch from**. With `./es1/main` from the parent folder the file isn't found, and the program switches to the keyboard!
-3. **`make clean` doesn't touch the data files.** It doesn't delete `pointsListOut.txt` and it doesn't restore `pointsList.txt` (which in es0 grows on every run). To bring it back to the original three lines:
+2. **Run the program from the `es-0` (or `es-1`) folder.** The names `pointsList.txt` and `pointsListOut.txt` are relative to the folder **you launch from**. With `./es-1/main` from the parent folder the file isn't found, and the program switches to the keyboard!
+3. **`make clean` doesn't touch the data files.** It doesn't delete `pointsListOut.txt` and it doesn't restore `pointsList.txt` (which in es-0 grows on every run). To bring it back to the original three lines:
 	```
 	printf '0.12\t0.34\n0.56\t0.78\n1.00\t2.00\n' > pointsList.txt
 	rm -f pointsListOut.txt
 	```
 	The `>` symbol is the terminal version of the `"w"` mode: it wipes and rewrites.
-4. **From outside the folder** you can compile with `make -C es0`, but then step back into the folder to run (point 2).
+4. **From outside the folder** you can compile with `make -C es-0`, but then step back into the folder to run (point 2).
 5. **C23.** To try it, replace `-std=c99` with `-std=c2x` in the `CFLAGS` line of the Makefile (or `-std=c23` with a recent gcc).
 
 > 📌 **Remember:** make compares file dates and recompiles only what's needed. Command lines start with a tab. `make` compiles, `./main` runs, `make clean` cleans up.
@@ -1529,21 +1529,21 @@ After `make`, open `PointsLib.h`, add a blank space, save and run `make` again. 
 *A good Makefile is a shopping list written by someone who already knows the recipe.*
 
 <a id="cap09-EN"></a>
-## 🔍 Chapter 9: es0 vs es1, a Guided Reading
+## 🔍 Chapter 9: es-0 vs es-1, a Guided Reading
 
 ### 🎬 The Replay
 
 Now that you have all the tools, let's look at the two programs again with fresh eyes. Open the files in two side-by-side windows:
 
-- [`es0/main.c`](./es0/main.c) and [`es1/main.c`](./es1/main.c)
-- [`es0/PointsLib.c`](./es0/PointsLib.c) and [`es1/PointsLib.c`](./es1/PointsLib.c)
-- [`es0/PointsLib.h`](./es0/PointsLib.h) and [`es1/PointsLib.h`](./es1/PointsLib.h)
+- [`es-0/main.c`](./es-0/main.c) and [`es-1/main.c`](./es-1/main.c)
+- [`es-0/PointsLib.c`](./es-0/PointsLib.c) and [`es-1/PointsLib.c`](./es-1/PointsLib.c)
+- [`es-0/PointsLib.h`](./es-0/PointsLib.h) and [`es-1/PointsLib.h`](./es-1/PointsLib.h)
 
 From the user's point of view they do the same thing: they read points from `pointsList.txt` and print them. But under the hood they're two different machines.
 
 ### 📊 The Big Picture
 
-| 🏷️ | 📁 es0 | 📁 es1 |
+| 🏷️ | 📁 es-0 | 📁 es-1 |
 |---|---|---|
 | 📦 Container | `Point2D points[MAX_POINTS]` | `LinkedList* points` |
 | 📍 Where it lives | Stack of `main` | Heap, one node per point |
@@ -1559,18 +1559,18 @@ From the user's point of view they do the same thing: they read points from `poi
 ### 🧱 Declarations Compared
 
 ```c
-// es0: 10 slots ready to go, even if there are only 3 points
+// es-0: 10 slots ready to go, even if there are only 3 points
 Point2D points[MAX_POINTS];
 const int POINTS_LEN = readPoints(points, MAX_POINTS, FILE_NAME);
 
-// es1: I start from an empty list, the nodes are born during the reading
+// es-1: I start from an empty list, the nodes are born during the reading
 LinkedList* points = NULL;
 readPoints(&points, MAX_POINTS, FILE_NAME);
 ```
 
-Notice two details. In es0 the returned value is kept, because you need it to know how many array elements are **valid**. In es1 it's ignored, because the list already knows where it ends: the `NULL` of its last node is enough.
+Notice two details. In es-0 the returned value is kept, because you need it to know how many array elements are **valid**. In es-1 it's ignored, because the list already knows where it ends: the `NULL` of its last node is enough.
 
-### 🎯 The Heart of es0: The Pointer to an Element
+### 🎯 The Heart of es-0: The Pointer to an Element
 
 ```c
 Point2D* p = &points[POINTS_LEN > 3 ? POINTS_LEN - 2 : 0];
@@ -1588,7 +1588,7 @@ Let's take it apart like an engine:
 
 It's the most compact teaching example of a **pointer to an element of a sequence**. With the list the same concept exists, but in another shape: a pointer to a node.
 
-### 🧬 The Heart of es1: The Path Through the Nodes
+### 🧬 The Heart of es-1: The Path Through the Nodes
 
 ```c
 LinkedList* points = NULL;
@@ -1602,14 +1602,14 @@ Five lines, five chapters: pointers to pointers ([ch. 5](#cap05-EN)), `malloc` (
 
 ```mermaid
 flowchart LR
-	subgraph E0["📁 es0"]
+	subgraph E0["📁 es-0"]
 		direction TB
 		A0["Array on the stack"] --> B0["readPoints fills the array"]
 		B0 --> C0["Modify the point p"]
 		C0 --> D0["Print to the screen"]
 		D0 --> E0b["Append to the same file"]
 	end
-	subgraph E1["📁 es1"]
+	subgraph E1["📁 es-1"]
 		direction TB
 		A1["Empty list"] --> B1["readPoints creates the nodes"]
 		B1 --> C1["Print to the screen"]
@@ -1622,21 +1622,21 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-	subgraph S0["📁 es0: everything on the stack"]
+	subgraph S0["📁 es-0: everything on the stack"]
 		Z0["points: 10 slots of 16 bytes = 160 bytes, fixed"]
 	end
-	subgraph S1["📁 es1: pointer on the stack, nodes on the heap"]
+	subgraph S1["📁 es-1: pointer on the stack, nodes on the heap"]
 		Z1["points: 8 bytes"] --> N1["24-byte node"]
 		N1 --> N2["24-byte node"]
 		N2 --> N3["24-byte node"]
 	end
 ```
 
-With 3 points, [es0](./es-0/) takes up 160 bytes regardless, while [es1](./es-1/) uses about 72 for the data (plus the allocator overhead, which adds a few bookkeeping bytes to every block). With 10 points the numbers get closer: the list's advantage isn't saving space, it's **not having to decide upfront**.
+With 3 points, [es-0](./es-0/) takes up 160 bytes regardless, while [es-1](./es-1/) uses about 72 for the data (plus the allocator overhead, which adds a few bookkeeping bytes to every block). With 10 points the numbers get closer: the list's advantage isn't saving space, it's **not having to decide upfront**.
 
-### 🎞️ A Run of [es1](./es-1/), Frame by Frame
+### 🎞️ A Run of [es-1](./es-1/), Frame by Frame
 
-Let's run [`./main`](./es-1/main.c) in `es1` with a three-point file. Here's the whole show, from curtain up to final bow:
+Let's run [`./main`](./es-1/main.c) in `es-1` with a three-point file. Here's the whole show, from curtain up to final bow:
 
 ```mermaid
 sequenceDiagram
@@ -1669,27 +1669,27 @@ And on every launch `pointsListOut.txt` grows by three identical lines. Repeat t
 
 The two programs contain flaws left in on purpose, to serve as your training ground. Here they are, with the chapter where we talked about each one and an idea for a fix.
 
-#### 🅰️ In es0
+#### 🅰️ In es-0
 
 | 🔢 | 🔍 What's wrong | 📖 Where | 🛠️ Fix |
 |---|---|---|---|
 | 1 | `!feof(f)` in the `for` is redundant | [Ch. 6](#cap06-EN) | Remove it: `fscanf(...) == 2` is enough |
 | 2 | `if(fname != NULL \|\| outstream != stdout) fclose(...)` can close `stdout` | [Ch. 6](#cap06-EN) | Use only `outstream != stdout` |
 | 3 | With an **empty** file, `readPoints` returns 0 but `main` still prints `points[0]`, uninitialized | [Ch. 2](#cap02-EN) | Check `POINTS_LEN > 0` before using `p` |
-| 4 | The program reads **and** appends to the same file: it doubles on every run | [Ch. 6](#cap06-EN) | Write to a different file (like es1) |
+| 4 | The program reads **and** appends to the same file: it doubles on every run | [Ch. 6](#cap06-EN) | Write to a different file (like es-1) |
 | 5 | `scanf` with no check on the result: typed letters = infinite loop | [Ch. 6](#cap06-EN) | Check that it returns 1 |
 | 6 | `argc` and `argv` declared and never used | [Ch. 7](#cap07-EN) | Write `int main(void)` |
 | 7 | `(*p).x` and `p->y` mixed together | [Ch. 2](#cap02-EN) | Always pick the arrow |
 | 8 | `POINTS_LEN` in uppercase as if it were a macro, but it's a variable | [Ch. 7](#cap07-EN) | Call it `pointsLen` |
 | 9 | A comment block with an initialized array abandoned in `main` | [Ch. 2](#cap02-EN) | Delete the dead code |
 
-#### 🅱️ In es1
+#### 🅱️ In es-1
 
 | 🔢 | 🔍 What's wrong | 📖 Where | 🛠️ Fix |
 |---|---|---|---|
 | 1 | `appendNode` called inside the `while` condition | [Ch. 5](#cap05-EN) | Move it into the loop body |
 | 2 | The `MAX_POINTS` cap **silently truncates**: the file may have 50 lines, only 10 get read | [Ch. 9](#cap09-EN) | Warn the user or remove the limit |
-| 3 | Same unchecked `scanf` as es0 | [Ch. 6](#cap06-EN) | Check that it returns 1 |
+| 3 | Same unchecked `scanf` as es-0 | [Ch. 6](#cap06-EN) | Check that it returns 1 |
 | 4 | `pointsListOut.txt` grows on every run | [Ch. 6](#cap06-EN) | Open it with `"w"` if you only want the latest state |
 | 5 | The value returned by `readPoints` is ignored in `main` | [Ch. 9](#cap09-EN) | Use it, for example to print "N points read" |
 | 6 | `printPoints` opens in append mode but doesn't warn if it falls back to `stdout` | [Ch. 6](#cap06-EN) | Report the error on `stderr` |
@@ -1697,9 +1697,9 @@ The two programs contain flaws left in on purpose, to serve as your training gro
 
 > 🎮 Think of this hunt as a bonus level: every flaw you fix is a star collected.
 
-### 🔀 From es0 to es1: The Transformation Route
+### 🔀 From es-0 to es-1: The Transformation Route
 
-If you wanted to turn es0 into es1 with your own hands, these would be the steps:
+If you wanted to turn es-0 into es-1 with your own hands, these would be the steps:
 
 ```mermaid
 flowchart TD
@@ -1723,11 +1723,11 @@ Each step matches a chapter of this guide. If you can follow them on your own, y
 | I need to insert or remove in the middle, often | List |
 | I want maximum simplicity | Array |
 
-> 📌 **Remember:** es0 and es1 solve the same problem with different tools. The array is simple and rigid, the list flexible and more demanding. Choosing well is part of the craft.
+> 📌 **Remember:** es-0 and es-1 solve the same problem with different tools. The array is simple and rigid, the list flexible and more demanding. Choosing well is part of the craft.
 
 #### 🧪 Your turn
 
-In es0, fix flaws 2 and 3 from the table. Then in es1 add a "N points read" print using the value returned by `readPoints`.
+In es-0, fix flaws 2 and 3 from the table. Then in es-1 add a "N points read" print using the value returned by `readPoints`.
 
 #### Reflection 🐙
 
@@ -1802,7 +1802,7 @@ A **dangling** pointer points to memory that is no longer yours. The fix is simp
 
 When something goes wrong and you can't tell why, four levels of help, from the simplest to the most powerful:
 
-1. **Read the warnings from `-Wall` and `-pedantic`.** They're already on in es0 and es1: never ignore them.
+1. **Read the warnings from `-Wall` and `-pedantic`.** They're already on in es-0 and es-1: never ignore them.
 2. **Add `-g` and a sanitizer**, which checks memory accesses while the program runs:
 
 ```
@@ -1818,7 +1818,7 @@ valgrind --leak-check=full ./main
 
 4. **Strategic `printf`s** to follow the pointers: `printf("%p\n", (void*)cur);` shows you where you are in the list.
 
-If you try removing the `freeList(points);` line from `es1/main.c` and use Valgrind, the report should flag about **72 bytes lost in 3 blocks** with a 3-point file: 3 nodes of 24 bytes, exactly the ones you didn't give back.
+If you try removing the `freeList(points);` line from `es-1/main.c` and use Valgrind, the report should flag about **72 bytes lost in 3 blocks** with a 3-point file: 3 nodes of 24 bytes, exactly the ones you didn't give back.
 
 ### 🔎 Reading a Sanitizer Report
 
@@ -1873,7 +1873,7 @@ flowchart TD
 
 #### 🧪 Your turn
 
-Deliberately plant a leak in es1 (remove `freeList`), then a use after free (swap the lines in `freeList`) and compile with `-fsanitize=address`. Read the messages: can you connect them to the chapters?
+Deliberately plant a leak in es-1 (remove `freeList`), then a use after free (swap the lines in `freeList`) and compile with `-fsanitize=address`. Read the messages: can you connect them to the chapters?
 
 #### Reflection 🪐
 
@@ -1889,14 +1889,14 @@ You started from an array with ten fixed slots and ended up with a chain of node
 
 | 🧠 Concept | 📖 Chapter | 🔗 Where you see it in the code |
 |---|---|---|
-| Stack and heap | 1 | `points[MAX_POINTS]` in [`es0/main.c`](./es0/main.c), the nodes in [`es1/PointsLib.c`](./es1/PointsLib.c) |
-| Structs and `typedef` | 2 | [`es0/PointsLib.h`](./es0/PointsLib.h) |
-| `malloc`, `sizeof`, `free` | 3 | `appendNode` and `freeList` in [`es1/PointsLib.c`](./es1/PointsLib.c) |
+| Stack and heap | 1 | `points[MAX_POINTS]` in [`es-0/main.c`](./es-0/main.c), the nodes in [`es-1/PointsLib.c`](./es-1/PointsLib.c) |
+| Structs and `typedef` | 2 | [`es-0/PointsLib.h`](./es-0/PointsLib.h) |
+| `malloc`, `sizeof`, `free` | 3 | `appendNode` and `freeList` in [`es-1/PointsLib.c`](./es-1/PointsLib.c) |
 | `realloc` | 4 | Not present: an alternative to compare |
-| Linked lists | 5 | `struct LinkedList` in [`es1/PointsLib.h`](./es1/PointsLib.h) |
+| Linked lists | 5 | `struct LinkedList` in [`es-1/PointsLib.h`](./es-1/PointsLib.h) |
 | Files `r`, `w`, `a` | 6 | `readPoints` and `printPoints` in both folders |
 | Headers, sources, linker | 7 | The three files `.h`, `.c`, `main.c` |
-| Make | 8 | [`es0/Makefile`](./es0/Makefile) and [`es1/Makefile`](./es1/Makefile) |
+| Make | 8 | [`es-0/Makefile`](./es-0/Makefile) and [`es-1/Makefile`](./es-1/Makefile) |
 
 ### 💡 Five Ideas to Take Home
 
@@ -1942,7 +1942,7 @@ Without peeking at the guide, try to answer. The answers are in the chapters ind
 
 Everything we left out of the scope is material for the next season: binary files, reading whole lines, doubly and circularly linked lists, recursion over nodes, function pointers to make the list truly generic, and real debuggers. You don't need them to write on your own what we've covered: you need them to write **bigger things**.
 
-The final advice is practical. Take es1 and make one change at a time: a function that counts the nodes, one that searches for a point, one that deletes it, one that saves everything with `"w"`. Compile with `make` every time, look at the warnings, keep an eye on your `free`s. Do it with a video game, an address book of friends, a shopping list: lists are everywhere, you just have to learn to spot them.
+The final advice is practical. Take es-1 and make one change at a time: a function that counts the nodes, one that searches for a point, one that deletes it, one that saves everything with `"w"`. Compile with `make` every time, look at the warnings, keep an eye on your `free`s. Do it with a video game, an address book of friends, a shopping list: lists are everywhere, you just have to learn to spot them.
 
 If you have to remember a single sentence, make it this one: **whoever asks for memory is responsible for giving it back.**
 
@@ -2026,7 +2026,7 @@ Pensatela come i capitoli di un video lungo: ogni voce ha la sua durata di lettu
 - [📂 Capitolo 6: File di testo, r, w e a](#cap06-IT) (8 min)
 - [🧩 Capitolo 7: Progetti su più file](#cap07-IT) (6 min)
 - [🛠️ Capitolo 8: Make e Makefile](#cap08-IT) (8 min)
-- [🔍 Capitolo 9: es0 contro es1, lettura guidata](#cap09-IT) (7 min)
+- [🔍 Capitolo 9: es-0 contro es-1, lettura guidata](#cap09-IT) (7 min)
 - [🐛 Capitolo 10: Gli errori classici e come stanarli](#cap10-IT) (6 min)
 - [🏁 Considerazioni finali](#finali-IT) (2 min)
 - [🗺️ Mappa dei concetti](#mappa-IT) (1 min)
@@ -2060,25 +2060,25 @@ flowchart LR
 	E --> F["📂 File"]
 	F --> G["🧩 Multi-file"]
 	G --> H["🛠️ Make"]
-	H --> I["🔍 es0 vs es1"]
+	H --> I["🔍 es-0 vs es-1"]
 	I --> J["🐛 Errori classici"]
 ```
 
 L'ordine non è casuale. Prima capiamo **dove** vivono i dati (cap. 1), poi **come** li impacchettiamo (cap. 2), poi come ne chiediamo di nuovi (cap. 3 e 4) e come li colleghiamo (cap. 5). Solo dopo li salviamo su disco (cap. 6) e organizziamo il progetto (cap. 7 e 8). Alla fine mettiamo tutto alla prova leggendo due programmi veri (cap. 9) e imparando a non farli esplodere (cap. 10).
 
-### 📂 Il campo di gioco: le cartelle es0 ed es1
+### 📂 Il campo di gioco: le cartelle es-0 ed es-1
 
 Lavoreremo su **due versioni dello stesso programma**. Entrambe leggono punti 2D (coppie `x`, `y`) da un file di testo, li tengono in memoria e li stampano. Cambia il modo in cui li tengono.
 
 ```
 readme-IT.md
-es0/
+es-0/
 	main.c
 	PointsLib.c
 	PointsLib.h
 	pointsList.txt
 	Makefile
-es1/
+es-1/
 	main.c
 	PointsLib.c
 	PointsLib.h
@@ -2086,12 +2086,12 @@ es1/
 	Makefile
 ```
 
-| 🏷️ | 📁 es0 | 📁 es1 |
+| 🏷️ | 📁 es-0 | 📁 es-1 |
 |---|---|---|
 | 🧠 Contenitore dei punti | Array di struct, dimensione fissa | Lista concatenata, dimensione variabile |
 | 📍 Dove vivono i dati | Stack | Heap |
 | 💾 Persistenza | Lettura e scrittura (append) su file | Lettura da file, scrittura (append) su un secondo file |
-| 🔗 Codice | [`main.c`](./es0/main.c), [`PointsLib.c`](./es0/PointsLib.c), [`PointsLib.h`](./es0/PointsLib.h) | [`main.c`](./es1/main.c), [`PointsLib.c`](./es1/PointsLib.c), [`PointsLib.h`](./es1/PointsLib.h) |
+| 🔗 Codice | [`main.c`](./es-0/main.c), [`PointsLib.c`](./es-0/PointsLib.c), [`PointsLib.h`](./es-0/PointsLib.h) | [`main.c`](./es-1/main.c), [`PointsLib.c`](./es-1/PointsLib.c), [`PointsLib.h`](./es-1/PointsLib.h) |
 
 > 🎯 In tutta la guida vedrete solo **spezzoni** di codice. Il codice completo è nei file linkati: apriteli accanto alla guida, leggerli per intero fa parte dell'allenamento.
 
@@ -2106,7 +2106,7 @@ Alcune icone ricorrono e vi dicono subito che tipo di blocco avete davanti.
 | 🔖 Icona | 📖 Significato |
 |---|---|
 | 🎮 | Esempio dalla vita reale: videogiochi, macchine, cibo, uscite con gli amici |
-| 🐛 | Caccia all'errore: un'imperfezione **voluta** nel codice di es0 o es1 |
+| 🐛 | Caccia all'errore: un'imperfezione **voluta** nel codice di es-0 o es-1 |
 | 🧪 | Provate voi: un mini esercizio, senza soluzione |
 | 📌 | Da ricordare: la regola in una riga |
 
@@ -2228,7 +2228,7 @@ Una confusione frequente è pensare che "un puntatore all'heap" stia nell'heap. 
 | `Point2D* p = malloc(sizeof *p);` | Stack | Heap |
 | `LinkedList* points = NULL;` in `main` | Stack | Da nessuna parte, per ora |
 
-Il caso di es1 è l'ultimo: `points` è una piccola variabile da 8 byte nello stack di `main`. Man mano che si leggono i punti, la variabile comincerà a puntare a un nodo nell'heap, che a sua volta punta a un altro nodo, e così via.
+Il caso di es-1 è l'ultimo: `points` è una piccola variabile da 8 byte nello stack di `main`. Man mano che si leggono i punti, la variabile comincerà a puntare a un nodo nell'heap, che a sua volta punta a un altro nodo, e così via.
 
 ```mermaid
 flowchart LR
@@ -2245,7 +2245,7 @@ Tenete a mente questo schema: lo riprenderemo ogni volta che un puntatore sembre
 
 ### 🎬 Chi chiama chi: i frame in azione
 
-In `es0` la funzione `main` dichiara l'array e chiama `readPoints`. Ecco cosa succede allo stack:
+In `es-0` la funzione `main` dichiara l'array e chiama `readPoints`. Ecco cosa succede allo stack:
 
 ```mermaid
 sequenceDiagram
@@ -2306,7 +2306,7 @@ Una **struttura** (`struct`) risolve il problema: raggruppa dati anche di tipo d
 
 ### 🧱 Dichiarare una struttura
 
-Nel file [`PointsLib.h`](./es0/PointsLib.h) di es0 trovate:
+Nel file [`PointsLib.h`](./es-0/PointsLib.h) di es-0 trovate:
 
 ```c
 typedef struct {
@@ -2346,7 +2346,7 @@ Esistono due operatori, e capire quando usare l'uno o l'altro è il primo vero s
 | Avete la **variabile** struct | `.` (punto) | `p.x = 1.5;` |
 | Avete un **puntatore** alla struct | `->` (freccia) | `ptr->x = 1.5;` |
 
-La freccia è solo una scorciatoia: `ptr->x` e `(*ptr).x` sono la stessa identica cosa. Le parentesi servono perché il punto lega più forte dell'asterisco. Nel [`main.c`](./es0/main.c) di es0 trovate entrambe le forme una accanto all'altra, apposta:
+La freccia è solo una scorciatoia: `ptr->x` e `(*ptr).x` sono la stessa identica cosa. Le parentesi servono perché il punto lega più forte dell'asterisco. Nel [`main.c`](./es-0/main.c) di es-0 trovate entrambe le forme una accanto all'altra, apposta:
 
 ```c
 Point2D* p = &points[2];
@@ -2428,7 +2428,7 @@ void showPoint(const Point2D* p) {
 
 ### 🧬 Struct e puntatori: leggere un array di struct
 
-In [es0](./es-0/) la [funzione di lettura](./es-0/PointsLib.c) riceve un puntatore al primo elemento dell'array e lavora per indice:
+In [es-0](./es-0/) la [funzione di lettura](./es-0/PointsLib.c) riceve un puntatore al primo elemento dell'array e lavora per indice:
 
 ```c
 int readPoints(Point2D* pList, const int size, const char* fname);
@@ -2467,7 +2467,7 @@ Definite una `struct` `Car` con marca (array di char), cilindrata e anno. Dichia
 
 ### 🎯 Perché serve
 
-In [`main.c`](./es0/main.c) di es0 l'array ha 10 posti, fissati dalla macro `MAX_POINTS`. Se il file ne contiene 11, l'undicesimo viene ignorato. Se ne contiene 2, otto posti restano inutilizzati. Per cambiare il limite dovete **modificare il codice e ricompilare**.
+In [`main.c`](./es-0/main.c) di es-0 l'array ha 10 posti, fissati dalla macro `MAX_POINTS`. Se il file ne contiene 11, l'undicesimo viene ignorato. Se ne contiene 2, otto posti restano inutilizzati. Per cambiare il limite dovete **modificare il codice e ricompilare**.
 
 Con `malloc` la domanda diventa: *quanta memoria mi serve adesso?* La risposta può arrivare dal file, dalla tastiera, da un calcolo.
 
@@ -2521,9 +2521,9 @@ Point2D* many = malloc(n * sizeof *many);	// sizeof dell'oggetto puntato
 
 Se un giorno `Point2D` diventa `Point3D`, questa riga resta corretta senza toccarla. È la differenza tra scrivere "una pizza per ciascuno" e scrivere "otto pizze": la prima frase regge anche se gli amici diventano nove.
 
-### 🔨 Il caso reale in es1
+### 🔨 Il caso reale in es-1
 
-Aprite [`PointsLib.c`](./es1/PointsLib.c) in es1. La funzione `appendNode` comincia così:
+Aprite [`PointsLib.c`](./es-1/PointsLib.c) in es-1. La funzione `appendNode` comincia così:
 
 ```c
 LinkedList* newNode = malloc(sizeof(LinkedList));
@@ -2551,7 +2551,7 @@ Le regole sono quattro, e si ricordano come le regole di una macchina a noleggio
 3. dopo `free` non si **tocca** più quella memoria;
 4. non si restituisce **due volte** la stessa chiave.
 
-La funzione `freeList` di es1 mostra la prima regola in azione su molti blocchi:
+La funzione `freeList` di es-1 mostra la prima regola in azione su molti blocchi:
 
 ```c
 void freeList(LinkedList* pList) {
@@ -2567,7 +2567,7 @@ void freeList(LinkedList* pList) {
 
 ### 📋 malloc per più elementi: un array fatto a mano
 
-Vediamo un caso concreto in cui `malloc` sostituisce l'array di es0, per capire la differenza di approccio. Il numero di punti lo decide l'utente a esecuzione in corso:
+Vediamo un caso concreto in cui `malloc` sostituisce l'array di es-0, per capire la differenza di approccio. Il numero di punti lo decide l'utente a esecuzione in corso:
 
 ```c
 int n = 0;
@@ -2639,7 +2639,7 @@ void* realloc(void* ptr, size_t newSize);
 
 Prende il blocco esistente e un nuovo numero di byte, e restituisce l'indirizzo del blocco ridimensionato.
 
-> 🧭 `realloc` non è usato nei file es0 ed es1. Lo studiamo perché è **l'alternativa naturale** alla lista: confrontarli vi farà capire perché la lista esiste.
+> 🧭 `realloc` non è usato nei file es-0 ed es-1. Lo studiamo perché è **l'alternativa naturale** alla lista: confrontarli vi farà capire perché la lista esiste.
 
 ### ⚙️ Cosa fa davvero
 
@@ -2763,7 +2763,7 @@ Nessuno conosce l'intero percorso: ogni tappa sa **solo** dove si trova la succe
 
 ### 🧱 Il nodo
 
-Ogni tappa è un **nodo**: un dato più un puntatore al nodo successivo. Ecco la dichiarazione in [`PointsLib.h`](./es1/PointsLib.h) di es1:
+Ogni tappa è un **nodo**: un dato più un puntatore al nodo successivo. Ecco la dichiarazione in [`PointsLib.h`](./es-1/PointsLib.h) di es-1:
 
 ```c
 typedef Point2D Node;		// il "tipo generico": cambia solo questa riga
@@ -2801,7 +2801,7 @@ Tre pezzi da conoscere:
 
 ### 🆚 Array contro lista, il confronto completo
 
-| 🏷️ | 📏 Array (es0) | 🔗 Lista (es1) |
+| 🏷️ | 📏 Array (es-0) | 🔗 Lista (es-1) |
 |---|---|---|
 | 🧱 Struttura in memoria | Blocco contiguo | Nodi sparsi collegati |
 | 📏 Dimensione | Fissa (`MAX_POINTS`) | Cresce nodo per nodo |
@@ -2816,32 +2816,32 @@ Nessuna delle due vince sempre. L'array è imbattibile quando sapete quanti elem
 
 ### 🔁 Scorrere la lista
 
-Per visitare tutti i nodi si parte da `head` e si segue `next` fino a trovare `NULL`. Questo è il cuore della funzione `printPoints` di es1:
+Per visitare tutti i nodi si parte da `head` e si segue `next` fino a trovare `NULL`. Questo è il cuore della funzione `printPoints` di es-1:
 
 ```c
 for(const LinkedList* cur = pList; cur != NULL; cur = cur->next)
 	fprintf(outstream, "%.2f\t%.2f\n", cur->node.x, cur->node.y);
 ```
 
-Mettetelo accanto al ciclo di es0:
+Mettetelo accanto al ciclo di es-0:
 
 ```c
-// es0: array
+// es-0: array
 for(int i = 0; i < size && pList != NULL; i++)
 	fprintf(outstream, "%.2f\t%.2f\n", pList[i].x, pList[i].y);
 
-// es1: lista
+// es-1: lista
 for(const LinkedList* cur = pList; cur != NULL; cur = cur->next)
 	fprintf(outstream, "%.2f\t%.2f\n", cur->node.x, cur->node.y);
 ```
 
 L'indice `i` è diventato il puntatore `cur`, e `i++` è diventato `cur = cur->next`. La condizione di arresto non è più un numero, è un `NULL`. Notate anche che **la lista non ha bisogno del parametro `size`**: sa da sola quando finisce.
 
-> 🐛 **Caccia all'errore.** In es0 la condizione `pList != NULL` è dentro il `for`, e viene controllata a *ogni* giro anche se `pList` non cambia mai. È una ridondanza voluta: un controllo prima del ciclo basterebbe.
+> 🐛 **Caccia all'errore.** In es-0 la condizione `pList != NULL` è dentro il `for`, e viene controllata a *ogni* giro anche se `pList` non cambia mai. È una ridondanza voluta: un controllo prima del ciclo basterebbe.
 
 ### ➕ Aggiungere in coda: `appendNode`
 
-Il cuore di es1 è questa [funzione](./es-1/PointsLib.c):
+Il cuore di es-1 è questa [funzione](./es-1/PointsLib.c):
 
 ```c
 static int appendNode(LinkedList** head, LinkedList** tail, const Node* n) {
@@ -2873,7 +2873,7 @@ flowchart TD
 	H --> I["Restituisco 1"]
 ```
 
-Notate che il nodo viene **allocato solo dopo** aver letto con successo un punto: nella condizione del `while` di `readPoints`, l'ordine `fscanf(...) == 2 && appendNode(...)` garantisce che non si crei mai un nodo vuoto. Mentre in es0 si scrive direttamente in `pList[count]`, in es1 si legge prima in una variabile d'appoggio (`Node tmp`) e solo se tutto va bene si crea il nodo.
+Notate che il nodo viene **allocato solo dopo** aver letto con successo un punto: nella condizione del `while` di `readPoints`, l'ordine `fscanf(...) == 2 && appendNode(...)` garantisce che non si crei mai un nodo vuoto. Mentre in es-0 si scrive direttamente in `pList[count]`, in es-1 si legge prima in una variabile d'appoggio (`Node tmp`) e solo se tutto va bene si crea il nodo.
 
 > 🐛 **Caccia all'errore.** `appendNode` è dentro la condizione del `while`: una funzione con **effetti collaterali** nella condizione si legge male e si debugga peggio. Sarebbe più chiaro spostarla nel corpo del ciclo.
 
@@ -2931,7 +2931,7 @@ sequenceDiagram
 	Note over M: points ora punta al primo nodo
 ```
 
-In `main.c` di es1 la prima riga lo mostra bene: si dichiara `LinkedList* points = NULL;` e si passa `&points`.
+In `main.c` di es-1 la prima riga lo mostra bene: si dichiara `LinkedList* points = NULL;` e si passa `&points`.
 
 ### 🔄 Alternativa: inserire in testa
 
@@ -2946,7 +2946,7 @@ newNode->next = *head;	// il nuovo nodo punta al vecchio primo
 *head = newNode;				// il nuovo nodo diventa il primo
 ```
 
-Lo svantaggio è che l'ordine si **inverte**: il file `A, B, C` produrrebbe la lista `C, B, A`. Per questo es1 inserisce in coda.
+Lo svantaggio è che l'ordine si **inverte**: il file `A, B, C` produrrebbe la lista `C, B, A`. Per questo es-1 inserisce in coda.
 
 ### 🗑️ Liberare tutto
 
@@ -2978,7 +2978,7 @@ Scrivete una funzione `int listLength(const LinkedList* list)` che scorre la lis
 
 Finora tutto ciò che il programma sa sparisce quando termina. La **persistenza** significa far sopravvivere i dati all'esecuzione, scrivendoli su disco. Come un salvataggio di un videogioco: spegnete la console, e il giorno dopo ritrovate il vostro eroe.
 
-I file **di testo** sono i più semplici: contengono caratteri leggibili, apribili con qualsiasi editor. Il vostro [`pointsList.txt`](./es1/pointsList.txt) è fatto così:
+I file **di testo** sono i più semplici: contengono caratteri leggibili, apribili con qualsiasi editor. Il vostro [`pointsList.txt`](./es-1/pointsList.txt) è fatto così:
 
 ```
 0.12	0.34
@@ -3044,7 +3044,7 @@ Due dettagli che confondono sempre:
 
 #### 🕳️ La trappola di feof
 
-In [`PointsLib.c`](./es0/PointsLib.c) di es0 il ciclo contiene `!feof(f)`. Sembra ragionevole ("finché il file non è finito"), ma `feof` diventa vero **solo dopo** un tentativo di lettura fallito. Il controllo corretto è già il `fscanf(...) == 2`: l'altro è ridondante.
+In [`PointsLib.c`](./es-0/PointsLib.c) di es-0 il ciclo contiene `!feof(f)`. Sembra ragionevole ("finché il file non è finito"), ma `feof` diventa vero **solo dopo** un tentativo di lettura fallito. Il controllo corretto è già il `fscanf(...) == 2`: l'altro è ridondante.
 
 > 🐛 **Caccia all'errore.** `!feof(f)` è inutile in entrambe le versioni e in altri contesti è proprio un bug (l'ultima riga viene elaborata due volte). Regola d'oro: **controllate il valore restituito dalla lettura, non `feof`**.
 
@@ -3070,7 +3070,7 @@ if(outstream == NULL)
 
 Chiamare `printPoints(list, NULL)` stampa a video, `printPoints(list, "out.txt")` scrive nel file. Una sola funzione, due comportamenti, e un piano B automatico.
 
-> 🐛 **Caccia all'errore.** In es0 la chiusura è `if(fname != NULL || outstream != stdout) fclose(outstream);`. Se `fopen` fallisce, `outstream` torna a `stdout` ma `fname != NULL` è ancora vero: il programma **chiude lo schermo**! In es1 la condizione è semplificata in `outstream != stdout`. Sapete spiegare perché basta?
+> 🐛 **Caccia all'errore.** In es-0 la chiusura è `if(fname != NULL || outstream != stdout) fclose(outstream);`. Se `fopen` fallisce, `outstream` torna a `stdout` ma `fname != NULL` è ancora vero: il programma **chiude lo schermo**! In es-1 la condizione è semplificata in `outstream != stdout`. Sapete spiegare perché basta?
 
 ### 🎮 Un esempio: salvare la partita
 
@@ -3159,9 +3159,9 @@ Ogni chiamata a `fscanf(f, "%lf\t%lf", ...)` fa tre cose: salta gli spazi bianch
 
 Ecco perché il controllo `== 2` è l'unico davvero affidabile: copre fine file, righe incomplete e righe rovinate **in un solo test**.
 
-### 📈 Cosa succede ad ogni esecuzione di es0
+### 📈 Cosa succede ad ogni esecuzione di es-0
 
-Qui c'è una sorpresa, voluta. In es0 il programma **legge** da `pointsList.txt` e poi **aggiunge** in append gli stessi punti allo stesso file. Partendo da 3 righe:
+Qui c'è una sorpresa, voluta. In es-0 il programma **legge** da `pointsList.txt` e poi **aggiunge** in append gli stessi punti allo stesso file. Partendo da 3 righe:
 
 | 🔢 Esecuzione | 📖 Punti letti | ➕ Punti aggiunti | 📄 Righe a fine corsa |
 |---|---|---|---|
@@ -3173,13 +3173,13 @@ Qui c'è una sorpresa, voluta. In es0 il programma **legge** da `pointsList.txt`
 
 Il file raddoppia finché non raggiunge il tetto di `MAX_POINTS`, poi cresce di 10 alla volta. È come mettere in loop la fotocopiatrice sul foglio da copiare.
 
-In es1 la scelta è diversa: si legge da `pointsList.txt` e si scrive in append su un **secondo file**, `pointsListOut.txt`. L'input non cambia mai e l'output è un registro che cresce a ogni corsa, come un diario.
+In es-1 la scelta è diversa: si legge da `pointsList.txt` e si scrive in append su un **secondo file**, `pointsListOut.txt`. L'input non cambia mai e l'output è un registro che cresce a ogni corsa, come un diario.
 
 > 📌 **Da ricordare:** `"r"` legge (e il file deve esistere), `"w"` cancella e riparte, `"a"` aggiunge in fondo. Si controlla `fopen`, si controlla `fscanf == 2`, si chiude con `fclose`.
 
 #### 🧪 Provate voi
 
-Cambiate in es1 la modalità di apertura da `"a"` a `"w"` e lanciate il programma tre volte: cosa contiene `pointsListOut.txt`? Poi ripristinate `"a"` e ripetete.
+Cambiate in es-1 la modalità di apertura da `"a"` a `"w"` e lanciate il programma tre volte: cosa contiene `pointsListOut.txt`? Poi ripristinate `"a"` e ripetete.
 
 #### Riflessione 🍩
 
@@ -3199,7 +3199,7 @@ Un ristorante ha un **menù** (cosa si può ordinare) e una **cucina** (come si 
 | 👥 Chi lo legge | Chiunque usi la libreria | Chi la scrive e il linker |
 | 🔨 Si compila | No, viene **incluso** | Sì, genera un file `.o` |
 
-Nel nostro progetto: [`PointsLib.h`](./es1/PointsLib.h) è il menù, [`PointsLib.c`](./es1/PointsLib.c) la cucina e [`main.c`](./es1/main.c) il cliente che ordina.
+Nel nostro progetto: [`PointsLib.h`](./es-1/PointsLib.h) è il menù, [`PointsLib.c`](./es-1/PointsLib.c) la cucina e [`main.c`](./es-1/main.c) il cliente che ordina.
 
 ### 📜 Anatomia di un header
 
@@ -3247,7 +3247,7 @@ flowchart TD
 
 ### 🔒 `static`: funzioni private
 
-In [`PointsLib.c`](./es1/PointsLib.c) di es1 la funzione `appendNode` è dichiarata `static`. Significa che è visibile **solo dentro quel file**: `main.c` non può chiamarla, e non compare nell'header. È la cucina che ha un attrezzo che non figura nel menù. Per il programma principale conta solo `readPoints`, mentre `appendNode` è un dettaglio interno.
+In [`PointsLib.c`](./es-1/PointsLib.c) di es-1 la funzione `appendNode` è dichiarata `static`. Significa che è visibile **solo dentro quel file**: `main.c` non può chiamarla, e non compare nell'header. È la cucina che ha un attrezzo che non figura nel menù. Per il programma principale conta solo `readPoints`, mentre `appendNode` è un dettaglio interno.
 
 ### 🏭 Dal sorgente all'eseguibile: le tappe
 
@@ -3348,7 +3348,7 @@ Se toccate `PointsLib.c`, solo `PointsLib.o` e `main` vanno rifatti. `main.o` re
 
 ### 📜 Il nostro Makefile
 
-È identico in [`es0`](./es0/Makefile) e in [`es1`](./es1/Makefile): funziona in entrambi perché i **nomi dei file** sono gli stessi.
+È identico in [`es-0`](./es-0/Makefile) e in [`es-1`](./es-1/Makefile): funziona in entrambi perché i **nomi dei file** sono gli stessi.
 
 ```makefile
 CC = gcc
@@ -3469,7 +3469,7 @@ Ecco tutto quello che dovete digitare, per **entrambe** le versioni. I passaggi 
 #### 🅰️ Con make
 
 ```
-cd es0					# entro nella cartella (per es1: cd es1)
+cd es-0					# entro nella cartella (per es-1: cd es-1)
 make						# compila
 ./main					# esegue
 make clean			# elimina .o ed eseguibile
@@ -3478,7 +3478,7 @@ make clean			# elimina .o ed eseguibile
 #### 🅱️ A mano
 
 ```
-cd es0																										@# per es1: cd es1
+cd es-0																										@# per es-1: cd es-1
 gcc -std=c99 -Wall -pedantic -o main main.c PointsLib.c	# compila e collega
 ./main																										# esegue
 rm -f main																								# ripulisce
@@ -3497,14 +3497,14 @@ rm -f main																								# ripulisce
 #### 🧭 Cinque dettagli che salvano la giornata
 
 1. **Il `./` davanti a `main`**. La cartella corrente non è nel percorso di ricerca dei comandi: senza `./` il terminale cerca `main` altrove e non lo trova.
-2. **Eseguite il programma dalla cartella `es0` (o `es1`).** I nomi `pointsList.txt` e `pointsListOut.txt` sono relativi alla cartella **da cui lanciate**. Con `./es1/main` dalla cartella superiore il file non si trova, e il programma passa alla tastiera!
-3. **`make clean` non tocca i file di dati.** Non cancella `pointsListOut.txt` e non ripristina `pointsList.txt` (che in es0 cresce a ogni corsa). Per riportarlo alle tre righe iniziali:
+2. **Eseguite il programma dalla cartella `es-0` (o `es-1`).** I nomi `pointsList.txt` e `pointsListOut.txt` sono relativi alla cartella **da cui lanciate**. Con `./es-1/main` dalla cartella superiore il file non si trova, e il programma passa alla tastiera!
+3. **`make clean` non tocca i file di dati.** Non cancella `pointsListOut.txt` e non ripristina `pointsList.txt` (che in es-0 cresce a ogni corsa). Per riportarlo alle tre righe iniziali:
 	```
 	printf '0.12\t0.34\n0.56\t0.78\n1.00\t2.00\n' > pointsList.txt
 	rm -f pointsListOut.txt
 	```
 	Il simbolo `>` è la versione da terminale della modalità `"w"`: cancella e riscrive.
-4. **Da fuori cartella** potete compilare con `make -C es0`, ma poi rientrate nella cartella per eseguire (punto 2).
+4. **Da fuori cartella** potete compilare con `make -C es-0`, ma poi rientrate nella cartella per eseguire (punto 2).
 5. **Il C23.** Per provarlo sostituite `-std=c99` con `-std=c2x` nella riga `CFLAGS` del Makefile (o `-std=c23` con un gcc recente).
 
 > 📌 **Da ricordare:** make confronta le date dei file e ricompila solo ciò che serve. Le righe dei comandi iniziano con una tabulazione. `make` compila, `./main` esegue, `make clean` ripulisce.
@@ -3518,21 +3518,21 @@ Dopo `make`, aprite `PointsLib.h`, aggiungete uno spazio vuoto, salvate e lancia
 *Un buon Makefile è una lista della spesa scritta da qualcuno che conosce già la ricetta.*
 
 <a id="cap09-IT"></a>
-## 🔍 Capitolo 9: es0 contro es1, lettura guidata
+## 🔍 Capitolo 9: es-0 contro es-1, lettura guidata
 
 ### 🎬 Il replay
 
 Ora che avete tutti gli attrezzi, riguardiamo i due programmi con occhi nuovi. Aprite i file in due finestre affiancate:
 
-- [`es0/main.c`](./es0/main.c) e [`es1/main.c`](./es1/main.c)
-- [`es0/PointsLib.c`](./es0/PointsLib.c) e [`es1/PointsLib.c`](./es1/PointsLib.c)
-- [`es0/PointsLib.h`](./es0/PointsLib.h) e [`es1/PointsLib.h`](./es1/PointsLib.h)
+- [`es-0/main.c`](./es-0/main.c) e [`es-1/main.c`](./es-1/main.c)
+- [`es-0/PointsLib.c`](./es-0/PointsLib.c) e [`es-1/PointsLib.c`](./es-1/PointsLib.c)
+- [`es-0/PointsLib.h`](./es-0/PointsLib.h) e [`es-1/PointsLib.h`](./es-1/PointsLib.h)
 
 Fanno la stessa cosa dal punto di vista di chi li usa: leggono dei punti da `pointsList.txt` e li stampano. Ma sotto il cofano sono due macchine diverse.
 
 ### 📊 Il quadro generale
 
-| 🏷️ | 📁 es0 | 📁 es1 |
+| 🏷️ | 📁 es-0 | 📁 es-1 |
 |---|---|---|
 | 📦 Contenitore | `Point2D points[MAX_POINTS]` | `LinkedList* points` |
 | 📍 Dove vive | Stack di `main` | Heap, un nodo per punto |
@@ -3548,18 +3548,18 @@ Fanno la stessa cosa dal punto di vista di chi li usa: leggono dei punti da `poi
 ### 🧱 Dichiarazioni a confronto
 
 ```c
-// es0: 10 posti già pronti, anche se i punti sono 3
+// es-0: 10 posti già pronti, anche se i punti sono 3
 Point2D points[MAX_POINTS];
 const int POINTS_LEN = readPoints(points, MAX_POINTS, FILE_NAME);
 
-// es1: parto da una lista vuota, i nodi nascono durante la lettura
+// es-1: parto da una lista vuota, i nodi nascono durante la lettura
 LinkedList* points = NULL;
 readPoints(&points, MAX_POINTS, FILE_NAME);
 ```
 
-Notate due dettagli. In es0 il valore restituito è conservato, perché serve per sapere quanti elementi dell'array sono **validi**. In es1 è ignorato, perché la lista sa già dove finisce: l'`NULL` del suo ultimo nodo basta.
+Notate due dettagli. In es-0 il valore restituito è conservato, perché serve per sapere quanti elementi dell'array sono **validi**. In es-1 è ignorato, perché la lista sa già dove finisce: l'`NULL` del suo ultimo nodo basta.
 
-### 🎯 Il cuore di es0: il puntatore a un elemento
+### 🎯 Il cuore di es-0: il puntatore a un elemento
 
 ```c
 Point2D* p = &points[POINTS_LEN > 3 ? POINTS_LEN - 2 : 0];
@@ -3577,7 +3577,7 @@ Smontiamolo come si smonta un motore:
 
 È l'esempio didattico più compatto di **puntatore a un elemento di una sequenza**. Con la lista lo stesso concetto esiste, ma sotto un'altra forma: un puntatore a un nodo.
 
-### 🧬 Il cuore di es1: il percorso dei nodi
+### 🧬 Il cuore di es-1: il percorso dei nodi
 
 ```c
 LinkedList* points = NULL;
@@ -3591,14 +3591,14 @@ Cinque righe, cinque capitoli: puntatori a puntatori ([cap. 5](#cap05-IT)), `mal
 
 ```mermaid
 flowchart LR
-	subgraph E0["📁 es0"]
+	subgraph E0["📁 es-0"]
 		direction TB
 		A0["Array sullo stack"] --> B0["readPoints riempie l'array"]
 		B0 --> C0["Modifica del punto p"]
 		C0 --> D0["Stampa a video"]
 		D0 --> E0b["Append sullo stesso file"]
 	end
-	subgraph E1["📁 es1"]
+	subgraph E1["📁 es-1"]
 		direction TB
 		A1["Lista vuota"] --> B1["readPoints crea i nodi"]
 		B1 --> C1["Stampa a video"]
@@ -3611,21 +3611,21 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-	subgraph S0["📁 es0: tutto nello stack"]
+	subgraph S0["📁 es-0: tutto nello stack"]
 		Z0["points: 10 caselle da 16 byte = 160 byte, fissi"]
 	end
-	subgraph S1["📁 es1: puntatore nello stack, nodi nell'heap"]
+	subgraph S1["📁 es-1: puntatore nello stack, nodi nell'heap"]
 		Z1["points: 8 byte"] --> N1["nodo da 24 byte"]
 		N1 --> N2["nodo da 24 byte"]
 		N2 --> N3["nodo da 24 byte"]
 	end
 ```
 
-Con 3 punti [es0](./es-0/) occupa comunque 160 byte, mentre [es1](./es-1/) ne usa circa 72 per i dati (più l'overhead dell'allocatore, che per ogni blocco aggiunge qualche byte di contabilità). Con 10 punti i numeri si avvicinano: il vantaggio della lista non è il risparmio, è **non dover decidere in anticipo**.
+Con 3 punti [es-0](./es-0/) occupa comunque 160 byte, mentre [es-1](./es-1/) ne usa circa 72 per i dati (più l'overhead dell'allocatore, che per ogni blocco aggiunge qualche byte di contabilità). Con 10 punti i numeri si avvicinano: il vantaggio della lista non è il risparmio, è **non dover decidere in anticipo**.
 
-### 🎞️ Una corsa di [es1](./es-1/), fotogramma per fotogramma
+### 🎞️ Una corsa di [es-1](./es-1/), fotogramma per fotogramma
 
-Eseguiamo [`./main`](./es-1/main.c) in `es1` con un file da tre punti. Questo è l'intero spettacolo, dal sipario in su:
+Eseguiamo [`./main`](./es-1/main.c) in `es-1` con un file da tre punti. Questo è l'intero spettacolo, dal sipario in su:
 
 ```mermaid
 sequenceDiagram
@@ -3658,27 +3658,27 @@ E a ogni lancio `pointsListOut.txt` si allunga di tre righe uguali. Ripetendo la
 
 I due programmi contengono imperfezioni lasciate apposta, perché vi facciano da palestra. Eccole con il capitolo in cui ne abbiamo parlato e un'idea di correzione.
 
-#### 🅰️ In es0
+#### 🅰️ In es-0
 
 | 🔢 | 🔍 Cosa non va | 📖 Dove | 🛠️ Correzione |
 |---|---|---|---|
 | 1 | `!feof(f)` nel `for` è ridondante | [Cap. 6](#cap06-IT) | Eliminarlo: basta `fscanf(...) == 2` |
 | 2 | `if(fname != NULL \|\| outstream != stdout) fclose(...)` può chiudere `stdout` | [Cap. 6](#cap06-IT) | Usare solo `outstream != stdout` |
 | 3 | Con file **vuoto**, `readPoints` restituisce 0 ma `main` stampa comunque `points[0]`, non inizializzato | [Cap. 2](#cap02-IT) | Controllare `POINTS_LEN > 0` prima di usare `p` |
-| 4 | Il programma legge **e** appende sullo stesso file: raddoppia a ogni corsa | [Cap. 6](#cap06-IT) | Scrivere su un file diverso (come es1) |
+| 4 | Il programma legge **e** appende sullo stesso file: raddoppia a ogni corsa | [Cap. 6](#cap06-IT) | Scrivere su un file diverso (come es-1) |
 | 5 | `scanf` senza controllo del risultato: lettere digitate = ciclo infinito | [Cap. 6](#cap06-IT) | Controllare che restituisca 1 |
 | 6 | `argc` e `argv` dichiarati e mai usati | Cap. 7 | Scrivere `int main(void)` |
 | 7 | `(*p).x` e `p->y` mescolati | Cap. 2 | Scegliere sempre la freccia |
 | 8 | `POINTS_LEN` in maiuscolo come se fosse una macro, ma è una variabile | [Cap. 7](#cap07-IT) | Chiamarla `pointsLen` |
 | 9 | Blocco di commento con un array inizializzato abbandonato nel `main` | [Cap. 2](#cap07-IT) | Eliminare il codice morto |
 
-#### 🅱️ In es1
+#### 🅱️ In es-1
 
 | 🔢 | 🔍 Cosa non va | 📖 Dove | 🛠️ Correzione |
 |---|---|---|---|
 | 1 | `appendNode` chiamata dentro la condizione del `while` | [Cap. 5](#cap05-IT) | Spostarla nel corpo del ciclo |
 | 2 | Il tetto `MAX_POINTS` **tronca in silenzio**: il file può avere 50 righe, se ne leggono 10 | [Cap. 9](#cap09-IT) | Avvisare o togliere il limite |
-| 3 | Stesso `scanf` non controllato di es0 | [Cap. 6](#cap06-IT) | Controllare che restituisca 1 |
+| 3 | Stesso `scanf` non controllato di es-0 | [Cap. 6](#cap06-IT) | Controllare che restituisca 1 |
 | 4 | `pointsListOut.txt` cresce a ogni esecuzione | [Cap. 6](#cap06-IT) | Aprire in `"w"` se si vuole l'ultimo stato soltanto |
 | 5 | Il valore restituito da `readPoints` è ignorato in `main` | [Cap. 9](#cap09-IT) | Usarlo, ad esempio per stampare "letti N punti" |
 | 6 | `printPoints` apre in append ma non avvisa se ripiega su `stdout` | [Cap. 6](#cap06-IT) | Segnalare l'errore su `stderr` |
@@ -3686,9 +3686,9 @@ I due programmi contengono imperfezioni lasciate apposta, perché vi facciano da
 
 > 🎮 Pensate a questa caccia come a un livello bonus: ogni imperfezione risolta è una stella raccolta.
 
-### 🔀 Dal codice di es0 a quello di es1: l'itinerario di trasformazione
+### 🔀 Dal codice di es-0 a quello di es-1: l'itinerario di trasformazione
 
-Se voleste trasformare es0 in es1 con le vostre mani, i passi sarebbero questi:
+Se voleste trasformare es-0 in es-1 con le vostre mani, i passi sarebbero questi:
 
 ```mermaid
 flowchart TD
@@ -3712,11 +3712,11 @@ Ogni passo corrisponde a un capitolo di questa guida. Se riuscite a seguirli da 
 | Devo inserire o togliere in mezzo, spesso | Lista |
 | Voglio la massima semplicità | Array |
 
-> 📌 **Da ricordare:** es0 e es1 risolvono lo stesso problema con strumenti diversi. L'array è semplice e rigido, la lista flessibile e più impegnativa. Scegliere bene è parte del mestiere.
+> 📌 **Da ricordare:** es-0 e es-1 risolvono lo stesso problema con strumenti diversi. L'array è semplice e rigido, la lista flessibile e più impegnativa. Scegliere bene è parte del mestiere.
 
 #### 🧪 Provate voi
 
-Correggete in es0 le imperfezioni 2 e 3 della tabella. Poi in es1 aggiungete la stampa di "Letti N punti" usando il valore restituito da `readPoints`.
+Correggete in es-0 le imperfezioni 2 e 3 della tabella. Poi in es-1 aggiungete la stampa di "Letti N punti" usando il valore restituito da `readPoints`.
 
 #### Riflessione 🐙
 
@@ -3792,7 +3792,7 @@ Un puntatore **dangling** (pendente) punta a memoria che non è più vostra. Il 
 
 Quando qualcosa va storto e non capite perché, quattro livelli di aiuto, dal più semplice al più potente:
 
-1. **Leggere gli avvisi di `-Wall` e `-pedantic`.** Già in es0 e es1 sono attivi: non ignorateli mai.
+1. **Leggere gli avvisi di `-Wall` e `-pedantic`.** Già in es-0 e es-1 sono attivi: non ignorateli mai.
 2. **Aggiungere `-g` e un sanitizer**, che controlla gli accessi alla memoria durante l'esecuzione:
 
 ```
@@ -3808,7 +3808,7 @@ valgrind --leak-check=full ./main
 
 4. **`printf` strategici** per seguire i puntatori: `printf("%p\n", (void*)cur);` mostra a che punto della lista siete.
 
-Se provate a togliere la riga `freeList(points);` da `es1/main.c` e usate Valgrind, il rapporto dovrebbe segnalare circa **72 byte persi in 3 blocchi** con un file da 3 punti: 3 nodi da 24 byte, esattamente quelli che non avete restituito.
+Se provate a togliere la riga `freeList(points);` da `es-1/main.c` e usate Valgrind, il rapporto dovrebbe segnalare circa **72 byte persi in 3 blocchi** con un file da 3 punti: 3 nodi da 24 byte, esattamente quelli che non avete restituito.
 
 ### 🔎 Leggere il rapporto di un sanitizer
 
@@ -3863,7 +3863,7 @@ flowchart TD
 
 #### 🧪 Provate voi
 
-Inserite di proposito un leak in es1 (togliete `freeList`), poi un uso dopo il `free` (invertite le righe in `freeList`) e compilate con `-fsanitize=address`. Leggete i messaggi: riuscite a collegarli ai capitoli?
+Inserite di proposito un leak in es-1 (togliete `freeList`), poi un uso dopo il `free` (invertite le righe in `freeList`) e compilate con `-fsanitize=address`. Leggete i messaggi: riuscite a collegarli ai capitoli?
 
 #### Riflessione 🪐
 
@@ -3879,14 +3879,14 @@ Siete partiti da un array con dieci posti fissi e siete arrivati a una catena di
 
 | 🧠 Concetto | 📖 Capitolo | 🔗 Dove lo vedete nel codice |
 |---|---|---|
-| Stack e heap | 1 | `points[MAX_POINTS]` in [`es0/main.c`](./es0/main.c), i nodi in [`es1/PointsLib.c`](./es1/PointsLib.c) |
-| Strutture e `typedef` | 2 | [`es0/PointsLib.h`](./es0/PointsLib.h) |
-| `malloc`, `sizeof`, `free` | 3 | `appendNode` e `freeList` in [`es1/PointsLib.c`](./es1/PointsLib.c) |
+| Stack e heap | 1 | `points[MAX_POINTS]` in [`es-0/main.c`](./es-0/main.c), i nodi in [`es-1/PointsLib.c`](./es-1/PointsLib.c) |
+| Strutture e `typedef` | 2 | [`es-0/PointsLib.h`](./es-0/PointsLib.h) |
+| `malloc`, `sizeof`, `free` | 3 | `appendNode` e `freeList` in [`es-1/PointsLib.c`](./es-1/PointsLib.c) |
 | `realloc` | 4 | Non presente: alternativa da confrontare |
-| Liste concatenate | 5 | `struct LinkedList` in [`es1/PointsLib.h`](./es1/PointsLib.h) |
+| Liste concatenate | 5 | `struct LinkedList` in [`es-1/PointsLib.h`](./es-1/PointsLib.h) |
 | File `r`, `w`, `a` | 6 | `readPoints` e `printPoints` in entrambe le cartelle |
 | Header, sorgenti, linker | 7 | I tre file `.h`, `.c`, `main.c` |
-| Make | 8 | [`es0/Makefile`](./es0/Makefile) e [`es1/Makefile`](./es1/Makefile) |
+| Make | 8 | [`es-0/Makefile`](./es-0/Makefile) e [`es-1/Makefile`](./es-1/Makefile) |
 
 ### 💡 Cinque idee da portare via
 
@@ -3932,7 +3932,7 @@ Senza guardare la guida, provate a rispondere. Le risposte stanno nei capitoli i
 
 Tutto ciò che abbiamo lasciato fuori dal perimetro è il materiale per la prossima stagione: file binari, lettura di righe intere, liste doppie e circolari, ricorsione sui nodi, puntatori a funzione per rendere la lista davvero generica, e debugger veri. Non servono per scrivere in autonomia ciò che abbiamo visto: servono per scrivere **cose più grandi**.
 
-Il consiglio finale è pratico. Prendete es1 e fate una modifica alla volta: una funzione che conta i nodi, una che cerca un punto, una che lo cancella, una che salva tutto con `"w"`. Compilate ogni volta con `make`, guardate gli avvisi, tenete d'occhio i `free`. Fatelo con un videogioco, una rubrica di amici, una lista della spesa: le liste sono dappertutto, basta saperle riconoscere.
+Il consiglio finale è pratico. Prendete es-1 e fate una modifica alla volta: una funzione che conta i nodi, una che cerca un punto, una che lo cancella, una che salva tutto con `"w"`. Compilate ogni volta con `make`, guardate gli avvisi, tenete d'occhio i `free`. Fatelo con un videogioco, una rubrica di amici, una lista della spesa: le liste sono dappertutto, basta saperle riconoscere.
 
 Se dovete ricordare una sola frase, che sia questa: **chi chiede memoria è responsabile di restituirla.**
 
